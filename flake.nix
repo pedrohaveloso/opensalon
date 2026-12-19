@@ -28,6 +28,7 @@
                         # stdenv's bash lacks readline; without this, terminals opened inside the devshell break
                         bashInteractive
                         tailwindcss_4
+                        ormolu
                     ];
                     haskellPackages = p: with p; [
                         # Haskell dependencies go here
@@ -35,16 +36,15 @@
                         base
                         wai
                         text
-                        # ihp-mail           # Email support: https://ihp.digitallyinduced.com/Guide/mail.html
-                        # ihp-datasync       # Real-time DataSync
-                        # ihp-job-dashboard  # Job dashboard UI
-                        # ihp-typed-sql      # Type-safe SQL queries
-                        # ihp-pglistener     # PostgreSQL LISTEN/NOTIFY
+                        ihp-mail
+                        ihp-typed-sql
+                        crypton
                     ];
                     devHaskellPackages = p: with p; [
                         cabal-install
                         hlint
                         hspec
+                        QuickCheck
                         ihp-hspec
                     ];
 
@@ -81,8 +81,7 @@
                         export SHELL=${pkgs.bashInteractive}/bin/bash
                     '';
 
-                    # Start Mailhog on local development to catch outgoing emails
-                    # services.mailhog.enable = true;
+                    services.mailhog.enable = true;
 
                     # PostgreSQL extensions
                     # services.postgres.extensions = extensions: [ extensions.postgis ];
