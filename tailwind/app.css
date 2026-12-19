@@ -1,0 +1,4 @@
+@import "tailwindcss" source(none);
+@source "../Web";
+@plugin "@tailwindcss/forms";
+@plugin "./daisyui.mjs";
