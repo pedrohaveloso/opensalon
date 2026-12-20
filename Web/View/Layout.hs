@@ -51,12 +51,20 @@ accountLinks = case currentUserOrNothing @User of
   Nothing ->
     [hsx|
       <a href={NewSessionAction} class="btn btn-ghost">Entrar</a>
+      <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
     |]
-  Just _ ->
+  Just user ->
     [hsx|
+      {when (user.accessRole == Customer) customerLinks}
       <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
       {logoutButton "btn btn-ghost"}
     |]
+  where
+    customerLinks =
+      [hsx|
+        <a href={AppointmentsAction} class="btn btn-ghost">Meus agendamentos</a>
+        <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
+      |]
 
 logoutButton :: Text -> Html
 logoutButton buttonClass =

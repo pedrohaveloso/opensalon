@@ -1,5 +1,6 @@
 module Web.View.Home.Index where
 
+import Application.Booking.Rules
 import Application.Catalog
 import Web.View.Component.Catalog
 import Web.View.Layout (phoneLink)
@@ -19,6 +20,8 @@ instance View IndexView where
         <div class="flex flex-col justify-center py-4">
           <h1 class="text-4xl leading-tight sm:text-5xl">{settings.headline}</h1>
           <p class="muted mt-4 max-w-prose text-lg">{settings.description}</p>
+
+          {unless (null bookableServices) (renderQuickBooking bookableServices)}
         </div>
 
         {unless (null slides) (renderCarousel slides)}
@@ -35,6 +38,7 @@ instance View IndexView where
       heroClass :: Text
       heroClass = if null slides then "max-w-3xl" else "grid gap-8 md:grid-cols-2 lg:gap-12"
 
+      bookableServices = services |> map (.service) |> filter isBookable
       hasContact = settings.address /= "" || settings.phone /= ""
       hasSalonInformation = not (null businessHours) || hasContact
 
@@ -45,6 +49,23 @@ instance View IndexView where
             {when hasContact (renderContact settings)}
           </section>
         |]
+
+renderQuickBooking :: [Service] -> Html
+renderQuickBooking services =
+  [hsx|
+    <form method="GET" action={NewAppointmentAction} class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end">
+      <label class="flex-1">
+        <span class="field-label">O que você quer fazer?</span>
+        <select name="serviceIds" class="select w-full">
+          {forEach services renderServiceOption}
+        </select>
+      </label>
+
+      <button type="submit" class="btn btn-primary">Ver horários</button>
+    </form>
+  |]
+  where
+    renderServiceOption service = [hsx|<option value={tshow service.id}>{service.name}</option>|]
 
 renderCarousel :: [CarouselSlide] -> Html
 renderCarousel slides =

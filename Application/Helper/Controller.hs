@@ -18,7 +18,7 @@ homePathOf :: User -> Text
 homePathOf user = case user.accessRole of
   Admin -> "/admin/service"
   Staff -> "/schedule"
-  Customer -> "/"
+  Customer -> "/appointment"
 
 requireLogin :: (?request :: Request, ?respond :: Respond) => IO ()
 requireLogin =

@@ -18,4 +18,12 @@ POST /register                                               CreateRegistrationA
 
 GET  /profile/edit                                           EditProfileAction
 POST /profile/edit                                           UpdateProfileAction
+
+GET  /appointment                                            AppointmentsAction
+GET  /appointment/new                                        NewAppointmentAction
+POST /appointment/new                                        CreateAppointmentAction
+GET  /appointment/{appointmentId}                            ShowAppointmentAction
+GET  /appointment/{appointmentId}/edit                       EditAppointmentAction
+POST /appointment/{appointmentId}/edit                       UpdateAppointmentAction
+POST /appointment/{appointmentId}/cancel                     CancelAppointmentAction
 |]

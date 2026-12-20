@@ -36,3 +36,13 @@ data ProfileController
   = EditProfileAction
   | UpdateProfileAction
   deriving (Eq, Show, Data)
+
+data AppointmentsController
+  = AppointmentsAction
+  | NewAppointmentAction
+  | CreateAppointmentAction
+  | ShowAppointmentAction {appointmentId :: !(Id Appointment)}
+  | EditAppointmentAction {appointmentId :: !(Id Appointment)}
+  | UpdateAppointmentAction {appointmentId :: !(Id Appointment)}
+  | CancelAppointmentAction {appointmentId :: !(Id Appointment)}
+  deriving (Eq, Show, Data)

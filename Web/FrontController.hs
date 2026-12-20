@@ -2,6 +2,7 @@ module Web.FrontController where
 
 import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
+import Web.Controller.Appointments ()
 import Web.Controller.Home ()
 import Web.Controller.Prelude
 import Web.Controller.Profile ()

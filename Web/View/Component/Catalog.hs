@@ -51,3 +51,6 @@ renderAvailability service
     renderRemaining :: Int -> Html
     renderRemaining 1 = [hsx|<span class="tag bg-warning text-warning-content">Última vaga</span>|]
     renderRemaining quantity = [hsx|<span class="tag bg-warning text-warning-content">Restam {quantity} vagas</span>|]
+
+bookingPathFor :: Service -> Text
+bookingPathFor service = pathTo NewAppointmentAction <> "?serviceIds=" <> tshow service.id

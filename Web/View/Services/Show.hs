@@ -1,5 +1,6 @@
 module Web.View.Services.Show where
 
+import Application.Booking.Rules
 import Web.View.Component.Catalog
 import Web.View.Prelude
 
@@ -30,6 +31,8 @@ instance View ShowView where
 
           <p class="mt-6 max-w-prose whitespace-pre-line">{service.description}</p>
           {unless (null professionalNames) professionals}
+
+          <div class="mt-8">{bookingButton}</div>
         </div>
       </article>
     |]
@@ -43,3 +46,7 @@ instance View ShowView where
         [hsx|<img src={image.imageUrl} alt={"Foto do serviço " <> service.name} class="aspect-4/3 w-full rounded-box object-cover"/>|]
 
       professionals = [hsx|<p class="mt-4"><strong>Quem faz:</strong> {intercalate ", " professionalNames}</p>|]
+
+      bookingButton
+        | isBookable service = [hsx|<a href={bookingPathFor service} class="btn btn-primary btn-lg">Agendar esse serviço</a>|]
+        | otherwise = [hsx|<button type="button" class="btn btn-lg" disabled="disabled">Agendamento indisponível</button>|]
