@@ -1,18 +1,15 @@
 module Web.FrontController where
 
+import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
 import Web.Controller.Prelude
-import Web.View.Layout (defaultLayout)
-
--- Controller Imports
-import Web.Controller.Static
+import Web.Controller.Static ()
+import Web.View.Layout
 
 instance FrontController WebApplication where
-    controllers = 
-        [ startPage WelcomeAction
-        -- Generator Marker
-        ]
+  controllers = [startPage WelcomeAction]
 
 instance InitControllerContext WebApplication where
-    initContext = do
-        setLayout defaultLayout
+  initContext = do
+    settings <- fetchSalonSettings
+    setLayout (siteLayout SiteContext {settings})

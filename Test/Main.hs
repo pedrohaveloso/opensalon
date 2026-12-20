@@ -1,13 +1,11 @@
 module Main where
 
-import Test.Hspec
 import IHP.Prelude
-
--- Import your test specs here:
--- import Test.MySpec
+import Test.Hspec
+import qualified Test.Unit.FormatSpec
+import qualified Test.Unit.ThemeSpec
 
 main :: IO ()
 main = hspec do
-    describe "Example" do
-        it "should pass" do
-            1 + 1 `shouldBe` (2 :: Int)
+  Test.Unit.FormatSpec.tests
+  Test.Unit.ThemeSpec.tests
