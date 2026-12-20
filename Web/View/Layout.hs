@@ -21,6 +21,10 @@ siteLayout site content =
         <header class="border-b border-base-300 bg-base-100">
           <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3" aria-label="Principal">
             {salonBrand site}
+
+            <div class="ml-auto flex flex-wrap items-center gap-1">
+              {accountLinks}
+            </div>
           </nav>
         </header>
 
@@ -40,6 +44,26 @@ siteLayout site content =
     |]
   where
     address = [hsx|<span>{site.settings.address}</span>|]
+
+accountLinks :: Html
+accountLinks = case currentUserOrNothing @User of
+  Nothing ->
+    [hsx|
+      <a href={NewSessionAction} class="btn btn-ghost">Entrar</a>
+    |]
+  Just _ ->
+    [hsx|
+      <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
+      {logoutButton "btn btn-ghost"}
+    |]
+
+logoutButton :: Text -> Html
+logoutButton buttonClass =
+  [hsx|
+    <form method="POST" action={DeleteSessionAction}>
+      <button type="submit" class={buttonClass}>Sair</button>
+    </form>
+  |]
 
 salonBrand :: SiteContext -> Html
 salonBrand site =

@@ -1,10 +1,33 @@
 module Web.Types where
 
-import IHP.Prelude
-import IHP.ModelSupport
 import Generated.Types
+import IHP.LoginSupport.Types
+import IHP.ModelSupport
+import IHP.Prelude
 
 data WebApplication = WebApplication deriving (Eq, Show)
 
+type instance CurrentUserRecord = User
 
-data StaticController = WelcomeAction deriving (Eq, Show, Data)
+instance HasNewSessionUrl User where
+  newSessionUrl _ = "/login"
+
+data StaticController
+  = WelcomeAction
+  deriving (Eq, Show, Data)
+
+data SessionsController
+  = NewSessionAction
+  | CreateSessionAction
+  | DeleteSessionAction
+  deriving (Eq, Show, Data)
+
+data RegistrationsController
+  = NewRegistrationAction
+  | CreateRegistrationAction
+  deriving (Eq, Show, Data)
+
+data ProfileController
+  = EditProfileAction
+  | UpdateProfileAction
+  deriving (Eq, Show, Data)
