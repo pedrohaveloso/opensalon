@@ -4,7 +4,10 @@ import IHP.RouterPrelude
 import Web.Types
 
 [routes|webRoutes
-GET  /                                                       WelcomeAction
+GET  /                                                       HomeAction
+
+GET  /service                                                ServicesAction
+GET  /service/{serviceId}                                    ShowServiceAction
 
 GET  /login                                                  NewSessionAction
 POST /login                                                  CreateSessionAction

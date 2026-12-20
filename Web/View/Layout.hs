@@ -23,6 +23,7 @@ siteLayout site content =
             {salonBrand site}
 
             <div class="ml-auto flex flex-wrap items-center gap-1">
+              <a href={ServicesAction} class="btn btn-ghost">Serviços</a>
               {accountLinks}
             </div>
           </nav>

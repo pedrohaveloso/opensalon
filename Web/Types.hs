@@ -12,8 +12,13 @@ type instance CurrentUserRecord = User
 instance HasNewSessionUrl User where
   newSessionUrl _ = "/login"
 
-data StaticController
-  = WelcomeAction
+data HomeController
+  = HomeAction
+  deriving (Eq, Show, Data)
+
+data ServicesController
+  = ServicesAction
+  | ShowServiceAction {serviceId :: !(Id Service)}
   deriving (Eq, Show, Data)
 
 data SessionsController

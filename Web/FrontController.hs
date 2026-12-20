@@ -2,11 +2,12 @@ module Web.FrontController where
 
 import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
+import Web.Controller.Home ()
 import Web.Controller.Prelude
 import Web.Controller.Profile ()
 import Web.Controller.Registrations ()
+import Web.Controller.Services ()
 import Web.Controller.Sessions ()
-import Web.Controller.Static ()
 import Web.View.Layout
 
 instance FrontController WebApplication where
