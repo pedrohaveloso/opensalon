@@ -119,7 +119,10 @@ adminPanelLinks :: [PanelLink]
 adminPanelLinks =
   [ ("users-round", "Clientes", pathTo AdminCustomersAction),
     ("scissors", "Serviços", pathTo AdminServicesAction),
-    ("contact", "Profissionais", pathTo AdminProfessionalsAction)
+    ("contact", "Profissionais", pathTo AdminProfessionalsAction),
+    ("store", "Funcionamento", pathTo AdminEditBusinessHoursAction),
+    ("calendar-off", "Folgas", pathTo AdminClosuresAction),
+    ("settings", "Site", pathTo AdminEditSettingsAction)
   ]
 
 renderPanelLink :: PanelLink -> Html

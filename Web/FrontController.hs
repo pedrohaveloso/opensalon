@@ -2,9 +2,12 @@ module Web.FrontController where
 
 import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
+import Web.Controller.Admin.BusinessHours ()
+import Web.Controller.Admin.Closures ()
 import Web.Controller.Admin.Customers ()
 import Web.Controller.Admin.Professionals ()
 import Web.Controller.Admin.Services ()
+import Web.Controller.Admin.Settings ()
 import Web.Controller.Appointments ()
 import Web.Controller.Home ()
 import Web.Controller.Prelude

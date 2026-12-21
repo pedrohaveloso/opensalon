@@ -76,3 +76,23 @@ data AdminProfessionalsController
   | AdminEditProfessionalScheduleAction {professionalId :: !(Id Professional)}
   | AdminUpdateProfessionalScheduleAction {professionalId :: !(Id Professional)}
   deriving (Eq, Show, Data)
+
+data AdminBusinessHoursController
+  = AdminEditBusinessHoursAction
+  | AdminUpdateBusinessHoursAction
+  deriving (Eq, Show, Data)
+
+data AdminClosuresController
+  = AdminClosuresAction
+  | AdminNewClosureAction
+  | AdminCreateClosureAction
+  | AdminDeleteClosureAction {closureId :: !(Id Closure)}
+  deriving (Eq, Show, Data)
+
+data AdminSettingsController
+  = AdminEditSettingsAction
+  | AdminUpdateSettingsAction
+  | AdminUpdateThemeAction
+  | AdminCreateCarouselSlidesAction
+  | AdminDeleteCarouselSlideAction {carouselSlideId :: !(Id CarouselSlide)}
+  deriving (Eq, Show, Data)

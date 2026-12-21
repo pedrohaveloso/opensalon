@@ -50,4 +50,18 @@ GET  /admin/professional/{professionalId}/edit               AdminEditProfession
 POST /admin/professional/{professionalId}/edit               AdminUpdateProfessionalAction
 GET  /admin/professional/{professionalId}/schedule           AdminEditProfessionalScheduleAction
 POST /admin/professional/{professionalId}/schedule           AdminUpdateProfessionalScheduleAction
+
+GET  /admin/business-hour                                    AdminEditBusinessHoursAction
+POST /admin/business-hour                                    AdminUpdateBusinessHoursAction
+
+GET  /admin/closure                                          AdminClosuresAction
+GET  /admin/closure/new                                      AdminNewClosureAction
+POST /admin/closure/new                                      AdminCreateClosureAction
+POST /admin/closure/{closureId}/delete                       AdminDeleteClosureAction
+
+GET  /admin/setting                                          AdminEditSettingsAction
+POST /admin/setting                                          AdminUpdateSettingsAction
+POST /admin/setting/theme                                    AdminUpdateThemeAction
+POST /admin/setting/slide                                    AdminCreateCarouselSlidesAction
+POST /admin/setting/slide/{carouselSlideId}/delete           AdminDeleteCarouselSlideAction
 |]
