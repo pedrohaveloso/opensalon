@@ -71,7 +71,7 @@ accountLinks site = case currentUserOrNothing @User of
         <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
       |]
 
-    adminLink = [hsx|<a href={AdminAppointmentsAction} class="btn btn-ghost">Administração</a>|]
+    adminLink = [hsx|<a href={AdminDashboardAction} class="btn btn-ghost">Administração</a>|]
 
     scheduleLink = [hsx|<a href={ScheduleAction} class="btn btn-ghost">Minha agenda</a>|]
 
@@ -129,12 +129,14 @@ panelLinks site =
 
 adminPanelLinks :: [PanelLink]
 adminPanelLinks =
-  [ ("calendar", "Agendamentos", pathTo AdminAppointmentsAction),
+  [ ("layout-dashboard", "Início", pathTo AdminDashboardAction),
+    ("calendar", "Agendamentos", pathTo AdminAppointmentsAction),
     ("users-round", "Clientes", pathTo AdminCustomersAction),
     ("scissors", "Serviços", pathTo AdminServicesAction),
     ("contact", "Profissionais", pathTo AdminProfessionalsAction),
     ("store", "Funcionamento", pathTo AdminEditBusinessHoursAction),
     ("calendar-off", "Folgas", pathTo AdminClosuresAction),
+    ("chart-column", "Desempenho", pathTo AdminWeeklyReportAction),
     ("settings", "Site", pathTo AdminEditSettingsAction)
   ]
 
@@ -147,7 +149,7 @@ renderPanelLink (iconName, label, path) =
     </a>
   |]
   where
-    isCurrent = isActivePathOrSub path
+    isCurrent = if path == pathTo AdminDashboardAction then isActivePath path else isActivePathOrSub path
 
     currentMarker :: Text
     currentMarker = if isCurrent then "page" else "false"

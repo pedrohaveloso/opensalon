@@ -52,6 +52,10 @@ data ScheduleController
   | UpdateScheduledServiceAction {appointmentServiceId :: !(Id AppointmentService)}
   deriving (Eq, Show, Data)
 
+data AdminDashboardController
+  = AdminDashboardAction
+  deriving (Eq, Show, Data)
+
 data AdminAppointmentsController
   = AdminAppointmentsAction
   | AdminNewAppointmentAction
@@ -104,6 +108,10 @@ data AdminClosuresController
   | AdminNewClosureAction
   | AdminCreateClosureAction
   | AdminDeleteClosureAction {closureId :: !(Id Closure)}
+  deriving (Eq, Show, Data)
+
+data AdminReportsController
+  = AdminWeeklyReportAction
   deriving (Eq, Show, Data)
 
 data AdminSettingsController

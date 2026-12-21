@@ -30,6 +30,8 @@ POST /appointment/{appointmentId}/cancel                     CancelAppointmentAc
 GET  /schedule                                               ScheduleAction
 POST /schedule/service/{appointmentServiceId}/status         UpdateScheduledServiceAction
 
+GET  /admin                                                  AdminDashboardAction
+
 GET  /admin/appointment                                      AdminAppointmentsAction
 GET  /admin/appointment/new                                  AdminNewAppointmentAction
 POST /admin/appointment/new                                  AdminCreateAppointmentAction
@@ -71,6 +73,8 @@ GET  /admin/closure                                          AdminClosuresAction
 GET  /admin/closure/new                                      AdminNewClosureAction
 POST /admin/closure/new                                      AdminCreateClosureAction
 POST /admin/closure/{closureId}/delete                       AdminDeleteClosureAction
+
+GET  /admin/report/weekly                                    AdminWeeklyReportAction
 
 GET  /admin/setting                                          AdminEditSettingsAction
 POST /admin/setting                                          AdminUpdateSettingsAction

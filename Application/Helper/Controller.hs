@@ -16,7 +16,7 @@ import Web.Types ()
 
 homePathOf :: User -> Text
 homePathOf user = case user.accessRole of
-  Admin -> "/admin/appointment"
+  Admin -> "/admin"
   Staff -> "/schedule"
   Customer -> "/appointment"
 
