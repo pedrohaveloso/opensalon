@@ -27,6 +27,19 @@ GET  /appointment/{appointmentId}/edit                       EditAppointmentActi
 POST /appointment/{appointmentId}/edit                       UpdateAppointmentAction
 POST /appointment/{appointmentId}/cancel                     CancelAppointmentAction
 
+GET  /schedule                                               ScheduleAction
+POST /schedule/service/{appointmentServiceId}/status         UpdateScheduledServiceAction
+
+GET  /admin/appointment                                      AdminAppointmentsAction
+GET  /admin/appointment/new                                  AdminNewAppointmentAction
+POST /admin/appointment/new                                  AdminCreateAppointmentAction
+GET  /admin/appointment/{appointmentId}                      AdminShowAppointmentAction
+GET  /admin/appointment/{appointmentId}/edit                 AdminEditAppointmentAction
+POST /admin/appointment/{appointmentId}/edit                 AdminUpdateAppointmentAction
+POST /admin/appointment/{appointmentId}/confirm              AdminConfirmAppointmentAction
+POST /admin/appointment/{appointmentId}/cancel               AdminCancelAppointmentAction
+POST /admin/appointment/service/{appointmentServiceId}/status AdminUpdateAppointmentServiceAction
+
 GET  /admin/customer                                         AdminCustomersAction
 GET  /admin/customer/new                                     AdminNewCustomerAction
 POST /admin/customer/new                                     AdminCreateCustomerAction

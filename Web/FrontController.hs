@@ -2,6 +2,7 @@ module Web.FrontController where
 
 import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
+import Web.Controller.Admin.Appointments ()
 import Web.Controller.Admin.BusinessHours ()
 import Web.Controller.Admin.Closures ()
 import Web.Controller.Admin.Customers ()
@@ -13,6 +14,7 @@ import Web.Controller.Home ()
 import Web.Controller.Prelude
 import Web.Controller.Profile ()
 import Web.Controller.Registrations ()
+import Web.Controller.Schedule ()
 import Web.Controller.Services ()
 import Web.Controller.Sessions ()
 import Web.View.Layout
@@ -23,6 +25,7 @@ instance FrontController WebApplication where
 instance InitControllerContext WebApplication where
   initContext = do
     settings <- fetchSalonSettings
+    professional <- maybe (pure Nothing) fetchProfessionalOf currentUserOrNothing
 
-    let site = SiteContext {settings}
+    let site = SiteContext {settings, hasSchedule = maybe False (.isActive) professional}
     setLayout (if isPanelRequest then panelLayout site else siteLayout site)

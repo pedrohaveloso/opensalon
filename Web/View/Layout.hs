@@ -8,7 +8,10 @@ import IHP.ViewPrelude
 import Web.Routes ()
 import Web.Types
 
-newtype SiteContext = SiteContext {settings :: SalonSetting}
+data SiteContext = SiteContext
+  { settings :: SalonSetting,
+    hasSchedule :: Bool
+  }
 
 siteLayout :: SiteContext -> Html -> Html
 siteLayout site content =
@@ -24,7 +27,7 @@ siteLayout site content =
 
             <div class="ml-auto flex flex-wrap items-center gap-1">
               <a href={ServicesAction} class="btn btn-ghost">Serviços</a>
-              {accountLinks}
+              {accountLinks site}
             </div>
           </nav>
         </header>
@@ -46,8 +49,8 @@ siteLayout site content =
   where
     address = [hsx|<span>{site.settings.address}</span>|]
 
-accountLinks :: Html
-accountLinks = case currentUserOrNothing @User of
+accountLinks :: SiteContext -> Html
+accountLinks site = case currentUserOrNothing @User of
   Nothing ->
     [hsx|
       <a href={NewSessionAction} class="btn btn-ghost">Entrar</a>
@@ -57,6 +60,7 @@ accountLinks = case currentUserOrNothing @User of
     [hsx|
       {when (user.accessRole == Customer) customerLinks}
       {when (user.accessRole == Admin) adminLink}
+      {when (site.hasSchedule && user.accessRole /= Admin) scheduleLink}
       <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
       {logoutButton "btn btn-ghost"}
     |]
@@ -67,7 +71,9 @@ accountLinks = case currentUserOrNothing @User of
         <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
       |]
 
-    adminLink = [hsx|<a href={AdminServicesAction} class="btn btn-ghost">Administração</a>|]
+    adminLink = [hsx|<a href={AdminAppointmentsAction} class="btn btn-ghost">Administração</a>|]
+
+    scheduleLink = [hsx|<a href={ScheduleAction} class="btn btn-ghost">Minha agenda</a>|]
 
 logoutButton :: Text -> Html
 logoutButton buttonClass =
@@ -102,7 +108,7 @@ panelLayout site content =
 
           <nav class="flex min-h-full w-64 flex-col gap-1 border-r border-base-300 bg-base-100 p-4" aria-label="Painel">
             <div class="mb-4">{salonBrand site}</div>
-            {forEach adminPanelLinks renderPanelLink}
+            {forEach (panelLinks site) renderPanelLink}
 
             <div class="mt-auto border-t border-base-300 pt-3">
               {renderPanelLink ("user-round", "Meus dados", pathTo EditProfileAction)}
@@ -115,9 +121,16 @@ panelLayout site content =
 
 type PanelLink = (Text, Text, Text)
 
+panelLinks :: (?request :: Request) => SiteContext -> [PanelLink]
+panelLinks site =
+  (if isAdmin then adminPanelLinks else []) <> [("clock", "Minha agenda", pathTo ScheduleAction) | site.hasSchedule]
+  where
+    isAdmin = maybe False (\user -> user.accessRole == Admin) (currentUserOrNothing @User)
+
 adminPanelLinks :: [PanelLink]
 adminPanelLinks =
-  [ ("users-round", "Clientes", pathTo AdminCustomersAction),
+  [ ("calendar", "Agendamentos", pathTo AdminAppointmentsAction),
+    ("users-round", "Clientes", pathTo AdminCustomersAction),
     ("scissors", "Serviços", pathTo AdminServicesAction),
     ("contact", "Profissionais", pathTo AdminProfessionalsAction),
     ("store", "Funcionamento", pathTo AdminEditBusinessHoursAction),

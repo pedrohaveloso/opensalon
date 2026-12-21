@@ -47,6 +47,23 @@ data AppointmentsController
   | CancelAppointmentAction {appointmentId :: !(Id Appointment)}
   deriving (Eq, Show, Data)
 
+data ScheduleController
+  = ScheduleAction
+  | UpdateScheduledServiceAction {appointmentServiceId :: !(Id AppointmentService)}
+  deriving (Eq, Show, Data)
+
+data AdminAppointmentsController
+  = AdminAppointmentsAction
+  | AdminNewAppointmentAction
+  | AdminCreateAppointmentAction
+  | AdminShowAppointmentAction {appointmentId :: !(Id Appointment)}
+  | AdminEditAppointmentAction {appointmentId :: !(Id Appointment)}
+  | AdminUpdateAppointmentAction {appointmentId :: !(Id Appointment)}
+  | AdminConfirmAppointmentAction {appointmentId :: !(Id Appointment)}
+  | AdminCancelAppointmentAction {appointmentId :: !(Id Appointment)}
+  | AdminUpdateAppointmentServiceAction {appointmentServiceId :: !(Id AppointmentService)}
+  deriving (Eq, Show, Data)
+
 data AdminCustomersController
   = AdminCustomersAction
   | AdminNewCustomerAction

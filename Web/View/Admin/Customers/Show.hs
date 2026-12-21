@@ -38,6 +38,7 @@ instance View ShowView where
       actions =
         [hsx|
           <a href={AdminEditCustomerAction customer.id} class="btn btn-surface">Editar</a>
+          <a href={pathTo AdminNewAppointmentAction <> "?customerId=" <> tshow customer.id} class="btn btn-primary">Agendar para esse cliente</a>
         |]
 
       pendingAccess = [hsx|<p class="muted mt-3">{accessLabel customer}</p>|]
@@ -48,13 +49,13 @@ instance View ShowView where
       renderAppointment details =
         [hsx|
           <li>
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
+            <a href={AdminShowAppointmentAction details.appointment.id} class="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 hover:text-brand">
               <span class="font-semibold tabular-nums">
                 {formatDate details.appointment.startsAt.localDay} {formatHour details.appointment.startsAt}
               </span>
               <span class="min-w-40 flex-1">{serviceNames details}</span>
               <span class="tabular-nums">{formatPrice (totalInCents details)}</span>
               {progressBadge (progressOfDetails details)}
-            </div>
+            </a>
           </li>
         |]
