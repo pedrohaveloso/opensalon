@@ -107,3 +107,6 @@ deleteStoredImage url = do
     Right _ -> pure ()
   where
     storageBaseUrl = if "http" `Text.isPrefixOf` url then storagePrefix else "/"
+
+isPanelRequest :: (?request :: Request) => Bool
+isPanelRequest = any (`ByteString.isPrefixOf` Wai.rawPathInfo ?request) ["/admin", "/schedule"]

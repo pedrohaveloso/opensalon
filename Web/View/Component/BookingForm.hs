@@ -54,6 +54,7 @@ renderCustomerPicker picker =
       {when (picker.search /= "" && null picker.found) nothingFound}
       {when (hiddenCount > 0) moreFound}
 
+      <p class="mt-3"><a href={AdminNewCustomerAction} class="text-link">Cadastrar cliente novo</a></p>
     </section>
   |]
   where

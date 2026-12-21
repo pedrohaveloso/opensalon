@@ -56,6 +56,7 @@ accountLinks = case currentUserOrNothing @User of
   Just user ->
     [hsx|
       {when (user.accessRole == Customer) customerLinks}
+      {when (user.accessRole == Admin) adminLink}
       <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
       {logoutButton "btn btn-ghost"}
     |]
@@ -66,6 +67,8 @@ accountLinks = case currentUserOrNothing @User of
         <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
       |]
 
+    adminLink = [hsx|<a href={AdminServicesAction} class="btn btn-ghost">Administração</a>|]
+
 logoutButton :: Text -> Html
 logoutButton buttonClass =
   [hsx|
@@ -73,6 +76,65 @@ logoutButton buttonClass =
       <button type="submit" class={buttonClass}>Sair</button>
     </form>
   |]
+
+panelLayout :: SiteContext -> Html -> Html
+panelLayout site content =
+  documentLayout
+    site
+    [hsx|
+      <div class="drawer lg:drawer-open">
+        <input id="panel-menu" type="checkbox" class="drawer-toggle" aria-label="Abrir menu"/>
+
+        <div class="drawer-content min-w-0">
+          <div class="flex items-center gap-3 border-b border-base-300 bg-base-100 px-4 py-2 lg:hidden">
+            <label for="panel-menu" class="btn btn-ghost btn-square">{icon "menu" "size-6"}</label>
+            <strong class="font-display text-lg">{site.settings.salonName}</strong>
+          </div>
+
+          <main id="panel-content" class="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
+            {renderFlashMessages}
+            {content}
+          </main>
+        </div>
+
+        <div class="drawer-side z-20">
+          <label for="panel-menu" class="drawer-overlay" aria-label="Fechar menu"></label>
+
+          <nav class="flex min-h-full w-64 flex-col gap-1 border-r border-base-300 bg-base-100 p-4" aria-label="Painel">
+            <div class="mb-4">{salonBrand site}</div>
+            {forEach adminPanelLinks renderPanelLink}
+
+            <div class="mt-auto border-t border-base-300 pt-3">
+              {renderPanelLink ("user-round", "Meus dados", pathTo EditProfileAction)}
+              {logoutButton "panel-link w-full cursor-pointer"}
+            </div>
+          </nav>
+        </div>
+      </div>
+    |]
+
+type PanelLink = (Text, Text, Text)
+
+adminPanelLinks :: [PanelLink]
+adminPanelLinks =
+  [ ("users-round", "Clientes", pathTo AdminCustomersAction),
+    ("scissors", "Serviços", pathTo AdminServicesAction),
+    ("contact", "Profissionais", pathTo AdminProfessionalsAction)
+  ]
+
+renderPanelLink :: PanelLink -> Html
+renderPanelLink (iconName, label, path) =
+  [hsx|
+    <a href={path} class="panel-link" aria-current={currentMarker}>
+      {icon iconName "size-5"}
+      {label}
+    </a>
+  |]
+  where
+    isCurrent = isActivePathOrSub path
+
+    currentMarker :: Text
+    currentMarker = if isCurrent then "page" else "false"
 
 salonBrand :: SiteContext -> Html
 salonBrand site =

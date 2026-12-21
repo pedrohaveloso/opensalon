@@ -2,6 +2,9 @@ module Web.FrontController where
 
 import Application.Salon (fetchSalonSettings)
 import IHP.RouterPrelude
+import Web.Controller.Admin.Customers ()
+import Web.Controller.Admin.Professionals ()
+import Web.Controller.Admin.Services ()
 import Web.Controller.Appointments ()
 import Web.Controller.Home ()
 import Web.Controller.Prelude
@@ -19,4 +22,4 @@ instance InitControllerContext WebApplication where
     settings <- fetchSalonSettings
 
     let site = SiteContext {settings}
-    setLayout (siteLayout site)
+    setLayout (if isPanelRequest then panelLayout site else siteLayout site)

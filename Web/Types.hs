@@ -46,3 +46,33 @@ data AppointmentsController
   | UpdateAppointmentAction {appointmentId :: !(Id Appointment)}
   | CancelAppointmentAction {appointmentId :: !(Id Appointment)}
   deriving (Eq, Show, Data)
+
+data AdminCustomersController
+  = AdminCustomersAction
+  | AdminNewCustomerAction
+  | AdminCreateCustomerAction
+  | AdminShowCustomerAction {userId :: !(Id User)}
+  | AdminEditCustomerAction {userId :: !(Id User)}
+  | AdminUpdateCustomerAction {userId :: !(Id User)}
+  deriving (Eq, Show, Data)
+
+data AdminServicesController
+  = AdminServicesAction
+  | AdminNewServiceAction
+  | AdminCreateServiceAction
+  | AdminEditServiceAction {serviceId :: !(Id Service)}
+  | AdminUpdateServiceAction {serviceId :: !(Id Service)}
+  | AdminCreateServiceImagesAction {serviceId :: !(Id Service)}
+  | AdminDeleteServiceImageAction {serviceImageId :: !(Id ServiceImage)}
+  deriving (Eq, Show, Data)
+
+data AdminProfessionalsController
+  = AdminProfessionalsAction
+  | AdminNewProfessionalAction
+  | AdminCreateProfessionalAction
+  | AdminCreateOwnProfessionalAction
+  | AdminEditProfessionalAction {professionalId :: !(Id Professional)}
+  | AdminUpdateProfessionalAction {professionalId :: !(Id Professional)}
+  | AdminEditProfessionalScheduleAction {professionalId :: !(Id Professional)}
+  | AdminUpdateProfessionalScheduleAction {professionalId :: !(Id Professional)}
+  deriving (Eq, Show, Data)

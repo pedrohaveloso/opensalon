@@ -26,4 +26,28 @@ GET  /appointment/{appointmentId}                            ShowAppointmentActi
 GET  /appointment/{appointmentId}/edit                       EditAppointmentAction
 POST /appointment/{appointmentId}/edit                       UpdateAppointmentAction
 POST /appointment/{appointmentId}/cancel                     CancelAppointmentAction
+
+GET  /admin/customer                                         AdminCustomersAction
+GET  /admin/customer/new                                     AdminNewCustomerAction
+POST /admin/customer/new                                     AdminCreateCustomerAction
+GET  /admin/customer/{userId}                                AdminShowCustomerAction
+GET  /admin/customer/{userId}/edit                           AdminEditCustomerAction
+POST /admin/customer/{userId}/edit                           AdminUpdateCustomerAction
+
+GET  /admin/service                                          AdminServicesAction
+GET  /admin/service/new                                      AdminNewServiceAction
+POST /admin/service/new                                      AdminCreateServiceAction
+GET  /admin/service/{serviceId}/edit                         AdminEditServiceAction
+POST /admin/service/{serviceId}/edit                         AdminUpdateServiceAction
+POST /admin/service/{serviceId}/image                        AdminCreateServiceImagesAction
+POST /admin/service/image/{serviceImageId}/delete            AdminDeleteServiceImageAction
+
+GET  /admin/professional                                     AdminProfessionalsAction
+GET  /admin/professional/new                                 AdminNewProfessionalAction
+POST /admin/professional/new                                 AdminCreateProfessionalAction
+POST /admin/professional/self                                AdminCreateOwnProfessionalAction
+GET  /admin/professional/{professionalId}/edit               AdminEditProfessionalAction
+POST /admin/professional/{professionalId}/edit               AdminUpdateProfessionalAction
+GET  /admin/professional/{professionalId}/schedule           AdminEditProfessionalScheduleAction
+POST /admin/professional/{professionalId}/schedule           AdminUpdateProfessionalScheduleAction
 |]
