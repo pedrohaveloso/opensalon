@@ -10,6 +10,7 @@ import Web.Form.BookingForm
 import Web.Form.BookingMessage
 import Web.Form.CustomerPicker
 import Web.Form.ServiceStatus
+import Web.Mail.Delivery
 import Web.View.Admin.Appointments.Edit
 import Web.View.Admin.Appointments.Index
 import Web.View.Admin.Appointments.New
@@ -41,6 +42,7 @@ instance Controller AdminAppointmentsController where
       bookAppointment Confirmed request >>= \case
         Left bookingError -> refuse (bookingErrorMessage bookingError)
         Right appointment -> do
+          notifyCustomer AppointmentConfirmed appointment
           setSuccessMessage "Agendamento criado e confirmado."
           redirectTo (AdminShowAppointmentAction appointment.id)
   action AdminEditAppointmentAction {appointmentId} = autoRefresh do
@@ -56,6 +58,7 @@ instance Controller AdminAppointmentsController where
       rescheduleAppointment KeepStatus appointment request >>= \case
         Left bookingError -> refuse (bookingErrorMessage bookingError)
         Right appointment -> do
+          notifyCustomer AppointmentChanged appointment
           setSuccessMessage "Agendamento alterado."
           redirectTo (AdminShowAppointmentAction appointment.id)
   action AdminConfirmAppointmentAction {appointmentId} = do
@@ -63,7 +66,9 @@ instance Controller AdminAppointmentsController where
 
     confirmAppointment appointment >>= \case
       Left bookingError -> setErrorMessage (bookingErrorMessage bookingError)
-      Right _ -> setSuccessMessage "Agendamento confirmado."
+      Right appointment -> do
+        notifyCustomer AppointmentConfirmed appointment
+        setSuccessMessage "Agendamento confirmado."
 
     redirectBackWithFallback (pathTo (AdminShowAppointmentAction appointmentId))
   action AdminCancelAppointmentAction {appointmentId} = do
@@ -71,7 +76,9 @@ instance Controller AdminAppointmentsController where
 
     cancelAppointment appointment >>= \case
       Left bookingError -> setErrorMessage (bookingErrorMessage bookingError)
-      Right _ -> setSuccessMessage "Agendamento cancelado."
+      Right appointment -> do
+        notifyCustomer AppointmentCancelled appointment
+        setSuccessMessage "Agendamento cancelado."
 
     redirectTo (AdminShowAppointmentAction appointmentId)
   action AdminUpdateAppointmentServiceAction {appointmentServiceId} = do

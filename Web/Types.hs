@@ -32,6 +32,13 @@ data RegistrationsController
   | CreateRegistrationAction
   deriving (Eq, Show, Data)
 
+data PasswordResetsController
+  = NewPasswordResetAction
+  | CreatePasswordResetAction
+  | EditPasswordResetAction {token :: !Text}
+  | UpdatePasswordResetAction {token :: !Text}
+  deriving (Eq, Show, Data)
+
 data ProfileController
   = EditProfileAction
   | UpdateProfileAction
@@ -75,6 +82,7 @@ data AdminCustomersController
   | AdminShowCustomerAction {userId :: !(Id User)}
   | AdminEditCustomerAction {userId :: !(Id User)}
   | AdminUpdateCustomerAction {userId :: !(Id User)}
+  | AdminSendAccessLinkAction {userId :: !(Id User)}
   deriving (Eq, Show, Data)
 
 data AdminServicesController

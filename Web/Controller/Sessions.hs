@@ -24,7 +24,7 @@ instance Controller SessionsController where
           render NewView {email}
 
     case user of
-      _ | isLocked -> refuse "Muitas tentativas erradas. Tente de novo em 1 hora."
+      _ | isLocked -> refuse "Muitas tentativas erradas. Tente de novo em 1 hora ou redefina sua senha."
       Just user | verifyPassword user password -> do
         user <- user |> set #failedLoginAttempts 0 |> set #lockedAt Nothing |> updateRecord
         login user

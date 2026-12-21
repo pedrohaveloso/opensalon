@@ -13,6 +13,7 @@ import Web.Controller.Admin.Services ()
 import Web.Controller.Admin.Settings ()
 import Web.Controller.Appointments ()
 import Web.Controller.Home ()
+import Web.Controller.PasswordResets ()
 import Web.Controller.Prelude
 import Web.Controller.Profile ()
 import Web.Controller.Registrations ()

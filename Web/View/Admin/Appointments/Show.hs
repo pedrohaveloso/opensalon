@@ -43,7 +43,7 @@ instance View ShowView where
         confirmedAction
           (pathTo (AdminCancelAppointmentAction appointmentId))
           "Cancelar"
-          "O horário volta a ficar livre."
+          "O horário fica livre e o cliente é avisado por e-mail."
           "Cancelar agendamento"
 
       conflictAlert =

@@ -16,6 +16,11 @@ POST /logout                                                 DeleteSessionAction
 GET  /register                                               NewRegistrationAction
 POST /register                                               CreateRegistrationAction
 
+GET  /reset-password                                         NewPasswordResetAction
+POST /reset-password                                         CreatePasswordResetAction
+GET  /reset-password/reset/{token}                           EditPasswordResetAction
+POST /reset-password/reset/{token}                           UpdatePasswordResetAction
+
 GET  /profile/edit                                           EditProfileAction
 POST /profile/edit                                           UpdateProfileAction
 
@@ -48,6 +53,7 @@ POST /admin/customer/new                                     AdminCreateCustomer
 GET  /admin/customer/{userId}                                AdminShowCustomerAction
 GET  /admin/customer/{userId}/edit                           AdminEditCustomerAction
 POST /admin/customer/{userId}/edit                           AdminUpdateCustomerAction
+POST /admin/user/{userId}/access-link                        AdminSendAccessLinkAction
 
 GET  /admin/service                                          AdminServicesAction
 GET  /admin/service/new                                      AdminNewServiceAction

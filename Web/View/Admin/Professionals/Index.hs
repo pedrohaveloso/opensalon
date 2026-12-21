@@ -1,5 +1,6 @@
 module Web.View.Admin.Professionals.Index where
 
+import Application.Account (hasPassword)
 import Application.Booking.Details
 import Web.View.Prelude
 
@@ -48,12 +49,14 @@ instance View IndexView where
               <p class="muted text-sm">{workingDaysOf profile}</p>
             </div>
 
+            {unless (hasPassword profile.user) (accessLinkButton profile.user)}
             <a href={AdminEditProfessionalScheduleAction profile.professional.id} class="btn btn-surface btn-sm">Horários</a>
             <a href={AdminEditProfessionalAction profile.professional.id} class="btn btn-surface btn-sm">Editar</a>
           </li>
         |]
 
       inactiveTag = [hsx|<span class="tag bg-base-300">Inativo</span>|]
+      accessLinkButton user = actionButton (pathTo (AdminSendAccessLinkAction user.id)) "btn-surface btn-sm" "Reenviar acesso"
 
       offeredServicesOf profile =
         services

@@ -4,6 +4,7 @@ import Application.Booking.Details
 import Web.Controller.Prelude
 import Web.Form.ConflictWarning
 import Web.Form.WeeklyHours
+import Web.Mail.Delivery
 import Web.View.Admin.Professionals.Edit
 import Web.View.Admin.Professionals.Index
 import Web.View.Admin.Professionals.New
@@ -34,12 +35,13 @@ instance Controller AdminProfessionalsController where
       >>= ifValid \case
         Left user -> render NewView {user, services, chosenServiceIds = submittedServiceIds}
         Right user -> do
-          professional <- withTransaction do
+          (user, professional) <- withTransaction do
             user <- user |> createRecord
             professional <- createProfessionalFor user
             replaceOfferedServices professional submittedServiceIds
-            pure professional
+            pure (user, professional)
 
+          sendPasswordLink FirstAccess user
           setSuccessMessage "Profissional cadastrado."
           redirectTo (AdminEditProfessionalScheduleAction professional.id)
   action AdminCreateOwnProfessionalAction =
@@ -73,6 +75,7 @@ instance Controller AdminProfessionalsController where
             _ <- professional |> set #isActive (hasParam "isActive") |> updateRecord
             replaceOfferedServices professional submittedServiceIds
 
+          sendLinkToNewEmail originalUser user
           setSuccessMessage "Profissional salvo."
           warnAboutConflicts
           redirectTo AdminProfessionalsAction

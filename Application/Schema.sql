@@ -2,6 +2,8 @@ CREATE TYPE user_role AS ENUM ('customer', 'staff', 'admin');
 CREATE TYPE service_status AS ENUM ('active', 'inactive', 'unavailable');
 CREATE TYPE appointment_status AS ENUM ('pending', 'confirmed', 'cancelled');
 CREATE TYPE appointment_service_status AS ENUM ('pending', 'in_progress', 'completed', 'cancelled', 'no_show');
+CREATE TYPE appointment_notice AS ENUM ('request_received', 'appointment_confirmed', 'appointment_changed', 'appointment_cancelled', 'cancelled_by_customer');
+CREATE TYPE password_link_purpose AS ENUM ('first_access', 'forgotten_password');
 
 CREATE TABLE users (
     id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
@@ -12,7 +14,7 @@ CREATE TABLE users (
     access_role user_role DEFAULT 'customer' NOT NULL,
     locked_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     failed_login_attempts INT DEFAULT 0 NOT NULL,
-    password_token TEXT DEFAULT NULL UNIQUE,
+    password_token_hash TEXT DEFAULT NULL UNIQUE,
     password_token_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
 );
@@ -116,6 +118,34 @@ CREATE TABLE appointment_services (
     holds_quantity BOOLEAN DEFAULT false NOT NULL
 );
 
+CREATE TABLE appointment_mail_jobs (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    status JOB_STATUS DEFAULT 'job_status_not_started' NOT NULL,
+    last_error TEXT DEFAULT NULL,
+    attempts_count INT DEFAULT 0 NOT NULL,
+    locked_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    locked_by UUID DEFAULT NULL,
+    run_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    appointment_id UUID NOT NULL,
+    notice appointment_notice NOT NULL
+);
+
+CREATE TABLE password_link_jobs (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    status JOB_STATUS DEFAULT 'job_status_not_started' NOT NULL,
+    last_error TEXT DEFAULT NULL,
+    attempts_count INT DEFAULT 0 NOT NULL,
+    locked_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    locked_by UUID DEFAULT NULL,
+    run_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    user_id UUID NOT NULL,
+    purpose password_link_purpose NOT NULL
+);
+
 CREATE INDEX service_images_service_id_index ON service_images (service_id);
 CREATE INDEX professional_services_service_id_index ON professional_services (service_id);
 CREATE INDEX closures_professional_id_index ON closures (professional_id);
@@ -135,6 +165,8 @@ ALTER TABLE appointments ADD CONSTRAINT appointments_ref_customer_id FOREIGN KEY
 ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ref_appointment_id FOREIGN KEY (appointment_id) REFERENCES appointments (id) ON DELETE CASCADE;
 ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ref_service_id FOREIGN KEY (service_id) REFERENCES services (id) ON DELETE NO ACTION;
 ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ref_professional_id FOREIGN KEY (professional_id) REFERENCES professionals (id) ON DELETE NO ACTION;
+ALTER TABLE appointment_mail_jobs ADD CONSTRAINT appointment_mail_jobs_ref_appointment_id FOREIGN KEY (appointment_id) REFERENCES appointments (id) ON DELETE CASCADE;
+ALTER TABLE password_link_jobs ADD CONSTRAINT password_link_jobs_ref_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE;
 
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_has_a_single_row CHECK (is_current);
 ALTER TABLE services ADD CONSTRAINT services_price_is_not_negative CHECK (price_in_cents >= 0);
@@ -148,7 +180,7 @@ ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ends_after_
 ALTER TABLE users ADD CONSTRAINT users_name_length CHECK (char_length(name) <= 120);
 ALTER TABLE users ADD CONSTRAINT users_email_length CHECK (char_length(email) <= 254);
 ALTER TABLE users ADD CONSTRAINT users_phone_length CHECK (char_length(phone) <= 11);
-ALTER TABLE users ADD CONSTRAINT users_password_token_length CHECK (char_length(password_token) <= 36);
+ALTER TABLE users ADD CONSTRAINT users_password_token_hash_length CHECK (char_length(password_token_hash) <= 64);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_salon_name_length CHECK (char_length(salon_name) <= 80);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_headline_length CHECK (char_length(headline) <= 120);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_description_length CHECK (char_length(description) <= 300);

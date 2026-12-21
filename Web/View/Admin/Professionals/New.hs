@@ -29,6 +29,7 @@ renderForm user services chosenServiceIds =
       <div class="panel grid gap-5">
         {contactFields True mempty}
         {renderServiceChoices services chosenServiceIds}
+        <p class="muted text-sm">O profissional irá receber um e-mail com um link para criar a própria senha.</p>
         <div>{submitButton {label = "Cadastrar profissional"}}</div>
       </div>
     |]

@@ -23,6 +23,7 @@ renderForm customer =
     [hsx|
       <div class="panel grid gap-4">
         {contactFields False mempty}
+        <p class="muted text-sm">Caso informe o e-mail, o cliente irá receber um link para criar a própria senha e conseguir acessar o site.</p>
         <div>{submitButton {label = "Cadastrar cliente"}}</div>
       </div>
     |]

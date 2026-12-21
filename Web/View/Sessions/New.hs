@@ -28,5 +28,6 @@ instance View NewView where
 
         <div class="mt-6 flex flex-wrap justify-between gap-3">
           <a href={NewRegistrationAction} class="text-link">Criar conta</a>
+          <a href={NewPasswordResetAction} class="text-link">Esqueci minha senha</a>
         </div>
       |]

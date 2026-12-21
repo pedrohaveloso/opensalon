@@ -9,6 +9,7 @@ import Application.Salon (fetchSalonSettings)
 import Web.Controller.Prelude
 import Web.Form.BookingForm
 import Web.Form.BookingMessage
+import Web.Mail.Delivery
 import Web.View.Appointments.Edit
 import Web.View.Appointments.Index
 import Web.View.Appointments.New
@@ -48,6 +49,7 @@ instance Controller AppointmentsController where
       bookAppointment AppointmentStatusPending request >>= \case
         Left bookingError -> refuse (bookingErrorMessage bookingError)
         Right appointment -> do
+          notifyCustomer RequestReceived appointment
           setSuccessMessage "Pedido enviado."
           redirectTo (ShowAppointmentAction appointment.id)
   action EditAppointmentAction {appointmentId} = autoRefresh do
@@ -67,6 +69,7 @@ instance Controller AppointmentsController where
       rescheduleAppointment RequireConfirmation appointment request >>= \case
         Left bookingError -> refuse (bookingErrorMessage bookingError)
         Right appointment -> do
+          notifyCustomer RequestReceived appointment
           setSuccessMessage "Agendamento alterado."
           redirectTo (ShowAppointmentAction appointment.id)
   action CancelAppointmentAction {appointmentId} = do
@@ -75,7 +78,9 @@ instance Controller AppointmentsController where
 
     cancelAppointment appointment >>= \case
       Left bookingError -> setErrorMessage (bookingErrorMessage bookingError)
-      Right _ -> setSuccessMessage "Agendamento cancelado."
+      Right appointment -> do
+        notifyCustomer CancelledByCustomer appointment
+        setSuccessMessage "Agendamento cancelado."
 
     redirectTo (ShowAppointmentAction appointment.id)
 

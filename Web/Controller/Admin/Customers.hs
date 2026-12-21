@@ -5,6 +5,7 @@ import Application.Booking.Details
 import Application.CustomerSearch
 import qualified Data.Text as Text
 import Web.Controller.Prelude
+import Web.Mail.Delivery
 import Web.View.Admin.Customers.Edit
 import Web.View.Admin.Customers.Index
 import Web.View.Admin.Customers.New
@@ -27,6 +28,7 @@ instance Controller AdminCustomersController where
         Left customer -> render NewView {customer}
         Right customer -> do
           customer <- customer |> createRecord
+          sendPasswordLink FirstAccess customer
           setSuccessMessage "Cliente cadastrado."
           redirectTo (AdminShowCustomerAction customer.id)
   action AdminShowCustomerAction {userId} = autoRefresh do
@@ -44,9 +46,9 @@ instance Controller AdminCustomersController where
     customer <- fetchCustomer userId
     render EditView {customer}
   action AdminUpdateCustomerAction {userId} = do
-    customer <- fetchCustomer userId
+    originalCustomer <- fetchCustomer userId
 
-    customer
+    originalCustomer
       |> fillContact
       |> requireEmailForSiteAccess
       |> validateEmailIsUnused
@@ -54,8 +56,19 @@ instance Controller AdminCustomersController where
         Left customer -> render EditView {customer}
         Right customer -> do
           customer <- customer |> updateRecord
+          sendLinkToNewEmail originalCustomer customer
           setSuccessMessage "Dados do cliente salvos."
           redirectTo (AdminShowCustomerAction customer.id)
+  action AdminSendAccessLinkAction {userId} = do
+    user <- fetch userId
+
+    if isJust user.email
+      then do
+        sendPasswordLink FirstAccess user
+        setSuccessMessage ("Link de acesso enviado para " <> user.name <> ".")
+      else setErrorMessage "Cadastre um e-mail antes de enviar o link de acesso."
+
+    redirectBackWithFallback (pathTo AdminCustomersAction)
 
 fetchCustomer :: (?modelContext :: ModelContext, ?request :: Request, ?respond :: Respond) => Id User -> IO User
 fetchCustomer userId = do

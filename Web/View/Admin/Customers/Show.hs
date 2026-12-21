@@ -26,6 +26,7 @@ instance View ShowView where
           <p>{phoneLink customer.phone}</p>
           <p class="mt-1 break-words">{fromMaybe "Sem e-mail" customer.email}</p>
           {unless (hasPassword customer) pendingAccess}
+          {when (isJust customer.email) accessLinkButton}
         </section>
 
         <section class="panel">
@@ -42,6 +43,9 @@ instance View ShowView where
         |]
 
       pendingAccess = [hsx|<p class="muted mt-3">{accessLabel customer}</p>|]
+
+      accessLinkButton =
+        [hsx|<div class="mt-4">{actionButton (pathTo (AdminSendAccessLinkAction customer.id)) "btn-surface btn-sm" "Enviar link de acesso"}</div>|]
 
       noAppointments = [hsx|<p class="muted">Esse cliente ainda não tem agendamentos.</p>|]
       history = [hsx|<ul class="divide-y divide-base-300">{forEach appointments renderAppointment}</ul>|]
