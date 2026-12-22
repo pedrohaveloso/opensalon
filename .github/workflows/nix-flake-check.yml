@@ -36,7 +36,7 @@ jobs:
     - uses: actions/checkout@v6
     - uses: wimpysworld/nothing-but-nix@main
       with:
-        hatchet-protocol: 'rampage'
+        hatchet-protocol: 'holster'
     - uses: DeterminateSystems/nix-installer-action@main
       with:
         determinate: true
