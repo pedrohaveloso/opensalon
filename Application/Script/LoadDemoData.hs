@@ -10,8 +10,8 @@ run = do
   password <- EnvVar.envOrDefault "DEMO_PASSWORD" "demonstracao"
   hasData <- salonHasData
 
-  when hasData do
-    error "O salão já tem dados cadastrados, rode esse comando em um banco vazio."
-
-  loadDemoData password
-  putStrLn "Dados de demonstração criados."
+  if hasData
+    then putStrLn "O salão já tem dados cadastrados, rode esse comando em um banco vazio."
+    else do
+      loadDemoData password
+      putStrLn "Dados de demonstração criados."

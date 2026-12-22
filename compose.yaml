@@ -1,0 +1,72 @@
+name: opensalon
+
+x-app: &app
+  image: ${OPENSALON_IMAGE:-ghcr.io/pedrohaveloso/opensalon:latest}
+  platform: linux/amd64
+  user: "1000:1000"
+  environment:
+    IHP_ENV: Production
+    IHP_BASEURL: http://localhost:${PORT:-8000}
+    IHP_SESSION_SECRET_FILE: /data/session.key
+    PORT: "8000"
+    DATABASE_URL: postgresql://opensalon:opensalon@database/opensalon
+    SMTP_HOST: mailbox
+    SMTP_PORT: "1025"
+    SMTP_ENCRYPTION: Unencrypted
+  volumes:
+    - data:/data
+    - uploads:/uploads
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    depends_on:
+      demo:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["/bin/RunJobs"]
+    depends_on:
+      demo:
+        condition: service_completed_successfully
+
+  demo:
+    <<: *app
+    command: ["/bin/LoadDemoData"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    <<: *app
+    command: ["/bin/migrate"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: opensalon
+      POSTGRES_PASSWORD: opensalon
+      POSTGRES_DB: opensalon
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./deploy/IHPSchema.sql:/docker-entrypoint-initdb.d/ihp-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "opensalon"]
+      interval: 2s
+      retries: 30
+
+  mailbox:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:${MAILBOX_PORT:-8025}:8025"
+
+volumes:
+  data:
+  uploads:
+  database:

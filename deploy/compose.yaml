@@ -9,7 +9,6 @@ x-app: &app
     IHP_BASEURL: https://${DOMAIN}
     IHP_REQUEST_LOGGER_IP_ADDR_SOURCE: FromHeader
     IHP_SESSION_SECRET: ${SESSION_SECRET}
-    IHP_STORAGE_DIR: /uploads/
     PORT: "8000"
     DATABASE_URL: postgresql://opensalon:${DATABASE_PASSWORD}@database/opensalon
     SMTP_HOST: mailbox

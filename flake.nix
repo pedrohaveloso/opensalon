@@ -85,14 +85,15 @@
                         pkgs.cacert
                     ];
                     extraCommands = ''
-                        mkdir -p app/Application tmp
-                        chmod 1777 tmp
-                        ln -s ${self'.packages.static} app/static
+                        mkdir -p app/Application app/static data tmp uploads/{carousel_slides,salon_settings,service_images}
+                        chmod 1777 data tmp uploads uploads/*
+                        ln -s ${self'.packages.static}/* app/static/
+                        ln -s /uploads/{carousel_slides,salon_settings,service_images} app/static/
                         cp -r ${./Application/Migration} app/Application/Migration
                     '';
                     config = {
                         WorkingDir = "/app";
-                        Env = [ "LANG=C.UTF-8" ];
+                        Env = [ "LANG=C.UTF-8" "APP_STATIC=/app/static/" "IHP_STORAGE_DIR=/uploads/" ];
                         Cmd = [ "/bin/RunProdServer" ];
                     };
                 };
