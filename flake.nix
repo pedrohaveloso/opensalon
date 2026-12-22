@@ -18,7 +18,7 @@
             systems = import systems;
             imports = [ ihp.flakeModules.default ];
 
-            perSystem = { pkgs, ... }: {
+            perSystem = { pkgs, lib, self', ... }: {
                 ihp = {
                     appName = "app"; # Change this to your project name
                     enable = true;
@@ -71,6 +71,15 @@
                     # };
                     # static.makeBundling = true; # Set false if not using Makefile for CSS/JS bundling
                 };
+
+                checks.integration-tests = lib.mkForce (self'.packages.integration-tests.overrideAttrs (previous: {
+                    buildPhase = builtins.replaceStrings
+                        [ "# Generate types and run integration tests" ]
+                        [ ''
+                            psql "$DATABASE_URL" -f ${self'.packages.ihp-schema}/IHPSchema.sql -f Application/Schema.sql
+                        '' ]
+                        previous.buildPhase;
+                }));
 
                 # Custom configuration that will start with `devenv up`
                 devenv.shells.default = {

@@ -1,21 +1,36 @@
 module Main where
 
-import Test.Hspec
 import IHP.Prelude
-import IHP.ModelSupport
-import System.Environment (lookupEnv)
+import System.Directory (getTemporaryDirectory)
+import System.Environment (setEnv)
+import Test.Hspec
+import qualified Test.Integration.AccountSpec
+import qualified Test.Integration.AdminSpec
+import qualified Test.Integration.CatalogSpec
+import qualified Test.Integration.CommandSpec
+import qualified Test.Integration.CustomerSpec
+import qualified Test.Integration.MailSpec
+import Test.Integration.Mailbox (openMailbox)
+import qualified Test.Integration.ReportSpec
+import qualified Test.Integration.ScheduleSpec
+import qualified Test.Integration.SchedulingSpec
+import Test.Integration.Support (Scenario, withTemporarySalon)
 
--- Integration tests run with a temporary PostgreSQL database.
--- The DATABASE_URL env var is set automatically by `nix flake check`.
--- See: https://ihp.digitallyinduced.com/Guide/testing.html
 main :: IO ()
 main = do
-    databaseUrl <- lookupEnv "DATABASE_URL" >>= \case
-        Just url -> pure (cs url)
-        Nothing -> error "DATABASE_URL not set. Run `devenv up` first or use `nix flake check`."
-    withModelContext databaseUrl noopLogger \modelContext -> do
-        let ?modelContext = modelContext
-        hspec do
-            describe "Database" do
-                it "can execute a query" do
-                    sqlExecDiscardResult "SELECT 1" ()
+  temporaryDirectory <- getTemporaryDirectory
+  setEnv "IHP_STORAGE_DIR" (temporaryDirectory <> "/opensalon-tests/")
+  openMailbox
+  (hspec . withTemporarySalon) allTests
+
+allTests :: SpecWith Scenario
+allTests = do
+  Test.Integration.AccountSpec.tests
+  Test.Integration.AdminSpec.tests
+  Test.Integration.CatalogSpec.tests
+  Test.Integration.CommandSpec.tests
+  Test.Integration.CustomerSpec.tests
+  Test.Integration.MailSpec.tests
+  Test.Integration.ReportSpec.tests
+  Test.Integration.ScheduleSpec.tests
+  Test.Integration.SchedulingSpec.tests
