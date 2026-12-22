@@ -1,8 +1,10 @@
 module Test.Integration.AccountSpec where
 
 import Application.Account
+import Application.EmailConfirmation
 import Application.Session
 import Network.Wai (Response)
+import Test.Integration.Mailbox (subjectsSentTo)
 import Test.Integration.Support
 
 registration :: [(ByteString, ByteString)]
@@ -15,6 +17,9 @@ registration =
 
 replacing :: ByteString -> ByteString -> [(ByteString, ByteString)] -> [(ByteString, ByteString)]
 replacing name value = map (\(field, current) -> if field == name then (field, value) else (field, current))
+
+registerUnconfirmed :: (?modelContext :: ModelContext) => IO User
+registerUnconfirmed = registerCustomer "Bruna" >>= updateRecord . set #emailConfirmedAt Nothing
 
 enter :: (ContextParameters WebApplication) => ByteString -> IO Response
 enter password = callActionWithParams CreateSessionAction [("email", "bruna@exemplo.com"), ("password", password)]
@@ -149,6 +154,80 @@ tests = do
       unknown <- callActionWithParams CreatePasswordResetAction [("email", "ninguem@exemplo.com")]
 
       locationOf known `shouldBe` locationOf unknown
+
+  describe "confirmação de e-mail" do
+    scenario "só deixa agendar depois de confirmar o e-mail" do
+      _ <- callActionWithParams CreateRegistrationAction registration
+      deliverQueuedMails
+      user <- query @User |> fetchOne
+      subjects <- subjectsSentTo "bruna@exemplo.com"
+
+      blocked <- withUser user (callAction NewAppointmentAction)
+      _ <- withUser user (callAction CreateAppointmentAction)
+
+      subjects `shouldContain` ["Confirme seu e-mail"]
+      blocked `shouldRedirectTo` "/appointment"
+      query @Appointment |> fetchCount >>= (`shouldBe` 0)
+
+      token <- issueConfirmationToken user
+      _ <- callAction (ConfirmEmailAction token)
+      secondClick <- callAction (ConfirmEmailAction token)
+      confirmedUser <- fetch user.id
+      allowed <- withUser confirmedUser (callAction NewAppointmentAction)
+
+      hasConfirmedEmail confirmedUser `shouldBe` True
+      secondClick `shouldRedirectTo` "/login"
+      allowed `responseStatusShouldBe` status200
+
+    scenario "recusa link vencido ou desconhecido" do
+      now <- getCurrentTime
+      user <- registerUnconfirmed
+      token <- issueConfirmationToken user
+      _ <- fetch user.id >>= updateRecord . set #emailTokenExpiresAt (Just (addUTCTime (-1) now))
+
+      forEach [token, "desconhecido"] \link -> do
+        response <- callAction (ConfirmEmailAction link)
+        response `shouldRedirectTo` "/login"
+
+      hasConfirmedEmail <$> fetch user.id `shouldReturn` False
+
+    scenario "pede nova confirmação quando o e-mail muda" do
+      user <- registerCustomer "Bruna"
+      confirmationToken <- issueConfirmationToken user
+      passwordToken <- issuePasswordToken ForgottenPassword user
+      let newData = replacing "password" "" (replacing "email" "nova@exemplo.com" registration)
+
+      _ <- withUser user (callActionWithParams UpdateProfileAction newData)
+      _ <- callAction (ConfirmEmailAction confirmationToken)
+      oldPasswordLink <- callAction (EditPasswordResetAction passwordToken)
+      deliverQueuedMails
+
+      hasConfirmedEmail <$> fetch user.id `shouldReturn` False
+      oldPasswordLink `shouldRedirectTo` "/reset-password"
+      subjectsSentTo "nova@exemplo.com" `shouldReturn` ["Confirme seu e-mail"]
+
+    scenario "mantém a confirmação quando o e-mail continua o mesmo" do
+      user <- registerCustomer "Bruna"
+
+      _ <- withUser user (callActionWithParams UpdateProfileAction (replacing "password" "" registration))
+
+      hasConfirmedEmail <$> fetch user.id `shouldReturn` True
+
+    scenario "confirma o e-mail de quem cria a senha pelo link" do
+      user <- registerUnconfirmed
+      token <- issuePasswordToken FirstAccess user
+
+      _ <- callActionWithParams (UpdatePasswordResetAction token) [("password", "outra-senha")]
+
+      hasConfirmedEmail <$> fetch user.id `shouldReturn` True
+
+    scenario "reenvia o link no máximo uma vez por minuto" do
+      user <- registerUnconfirmed
+
+      _ <- withUser user (callAction ResendEmailConfirmationAction)
+      _ <- withUser user (callAction ResendEmailConfirmationAction)
+
+      query @EmailConfirmationJob |> fetchCount >>= (`shouldBe` 1)
 
   describe "sessões" do
     scenario "mantém vários dispositivos ao mesmo tempo" do

@@ -3,6 +3,7 @@ module Web.Controller.Admin.Customers where
 import Application.Account
 import Application.Booking.Details
 import Application.CustomerSearch
+import Application.EmailConfirmation
 import qualified Data.Text as Text
 import Web.Controller.Prelude
 import Web.Mail.Delivery
@@ -55,7 +56,7 @@ instance Controller AdminCustomersController where
       >>= ifValid \case
         Left customer -> render EditView {customer}
         Right customer -> do
-          customer <- customer |> updateRecord
+          customer <- customer |> discardLinksOfOldEmail originalCustomer |> updateRecord
           sendLinkToNewEmail originalCustomer customer
           setSuccessMessage "Dados do cliente salvos."
           redirectTo (AdminShowCustomerAction customer.id)

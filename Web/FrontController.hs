@@ -12,6 +12,7 @@ import Web.Controller.Admin.Reports ()
 import Web.Controller.Admin.Services ()
 import Web.Controller.Admin.Settings ()
 import Web.Controller.Appointments ()
+import Web.Controller.EmailConfirmations ()
 import Web.Controller.Home ()
 import Web.Controller.PasswordResets ()
 import Web.Controller.Prelude

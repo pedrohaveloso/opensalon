@@ -15,6 +15,7 @@ import Application.Account (changePassword)
 import Application.Booking.Rules (firstDayOfWeek)
 import Application.Booking.Scheduling
 import Application.Clock (currentSalonDay)
+import Application.EmailConfirmation (confirmEmail)
 import Config
 import qualified Data.ByteString.Char8 as ByteString
 import qualified Data.Text as Text
@@ -27,6 +28,7 @@ import Network.Wai (Request (rawPathInfo), Response, responseHeaders)
 import Test.Hspec
 import Web.FrontController ()
 import Web.Job.AppointmentMail ()
+import Web.Job.EmailConfirmation ()
 import Web.Job.PasswordLink ()
 import Web.Routes ()
 import Web.Types
@@ -66,6 +68,12 @@ deliverQueuedMailsWith frameworkConfig = do
 
   passwordLinks <- query @PasswordLinkJob |> filterWhere (#status, JobStatusNotStarted) |> orderByAsc #createdAt |> fetch
   forEach passwordLinks \job -> do
+    perform job
+    _ <- job |> set #status JobStatusSucceeded |> updateRecord
+    pure ()
+
+  confirmations <- query @EmailConfirmationJob |> filterWhere (#status, JobStatusNotStarted) |> orderByAsc #createdAt |> fetch
+  forEach confirmations \job -> do
     perform job
     _ <- job |> set #status JobStatusSucceeded |> updateRecord
     pure ()
@@ -114,6 +122,7 @@ registerUser accessRole name =
     |> set #accessRole accessRole
     |> createRecord
     >>= changePassword "senha-segura"
+    >>= confirmEmail
 
 registerService :: (?modelContext :: ModelContext) => Text -> Int -> Int -> IO Service
 registerService name durationInMinutes priceInCents =

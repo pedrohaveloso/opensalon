@@ -5,6 +5,7 @@ import Application.Booking.Period
 import Application.Booking.Rules
 import Application.Booking.Scheduling
 import Application.Clock
+import Application.EmailConfirmation
 import Application.Salon (fetchSalonSettings)
 import Web.Controller.Prelude
 import Web.Form.BookingForm
@@ -38,10 +39,14 @@ instance Controller AppointmentsController where
     today <- currentSalonDay
 
     render ShowView {details, settings, today}
-  action NewAppointmentAction = liveUpdates do
-    form <- loadCustomerForm Nothing
-    render NewView {form, formError = Nothing}
+  action NewAppointmentAction = do
+    requireConfirmedEmail
+
+    liveUpdates do
+      form <- loadCustomerForm Nothing
+      render NewView {form, formError = Nothing}
   action CreateAppointmentAction = do
+    requireConfirmedEmail
     form <- loadCustomerForm Nothing
     let refuse message = render NewView {form, formError = Just message}
 
@@ -83,6 +88,12 @@ instance Controller AppointmentsController where
         setSuccessMessage "Agendamento cancelado."
 
     redirectTo (ShowAppointmentAction appointment.id)
+
+requireConfirmedEmail :: (?request :: Request, ?respond :: Respond) => IO ()
+requireConfirmedEmail =
+  unless (hasConfirmedEmail currentUser) do
+    setErrorMessage "Confirme seu e-mail antes de agendar."
+    earlyReturn (redirectTo AppointmentsAction)
 
 loadCustomerForm :: (?modelContext :: ModelContext, ?request :: Request, ?respond :: Respond) => Maybe Appointment -> IO BookingForm
 loadCustomerForm editedAppointment = loadBookingForm submitPath editedAppointment Nothing (Just currentUserId)

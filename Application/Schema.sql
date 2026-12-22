@@ -17,7 +17,10 @@ CREATE TABLE users (
     password_token_hash TEXT DEFAULT NULL UNIQUE,
     password_token_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
-    session_version INT DEFAULT 1 NOT NULL
+    session_version INT DEFAULT 1 NOT NULL,
+    email_confirmed_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    email_token_hash TEXT DEFAULT NULL UNIQUE,
+    email_token_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL
 );
 
 CREATE TABLE salon_settings (
@@ -147,6 +150,19 @@ CREATE TABLE password_link_jobs (
     purpose password_link_purpose NOT NULL
 );
 
+CREATE TABLE email_confirmation_jobs (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    status JOB_STATUS DEFAULT 'job_status_not_started' NOT NULL,
+    last_error TEXT DEFAULT NULL,
+    attempts_count INT DEFAULT 0 NOT NULL,
+    locked_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    locked_by UUID DEFAULT NULL,
+    run_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    user_id UUID NOT NULL
+);
+
 CREATE INDEX service_images_service_id_index ON service_images (service_id);
 CREATE INDEX professional_services_service_id_index ON professional_services (service_id);
 CREATE INDEX closures_professional_id_index ON closures (professional_id);
@@ -168,6 +184,7 @@ ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ref_service
 ALTER TABLE appointment_services ADD CONSTRAINT appointment_services_ref_professional_id FOREIGN KEY (professional_id) REFERENCES professionals (id) ON DELETE NO ACTION;
 ALTER TABLE appointment_mail_jobs ADD CONSTRAINT appointment_mail_jobs_ref_appointment_id FOREIGN KEY (appointment_id) REFERENCES appointments (id) ON DELETE CASCADE;
 ALTER TABLE password_link_jobs ADD CONSTRAINT password_link_jobs_ref_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE;
+ALTER TABLE email_confirmation_jobs ADD CONSTRAINT email_confirmation_jobs_ref_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE;
 
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_has_a_single_row CHECK (is_current);
 ALTER TABLE services ADD CONSTRAINT services_price_is_not_negative CHECK (price_in_cents >= 0);
@@ -182,6 +199,7 @@ ALTER TABLE users ADD CONSTRAINT users_name_length CHECK (char_length(name) <= 1
 ALTER TABLE users ADD CONSTRAINT users_email_length CHECK (char_length(email) <= 254);
 ALTER TABLE users ADD CONSTRAINT users_phone_length CHECK (char_length(phone) <= 11);
 ALTER TABLE users ADD CONSTRAINT users_password_token_hash_length CHECK (char_length(password_token_hash) <= 64);
+ALTER TABLE users ADD CONSTRAINT users_email_token_hash_length CHECK (char_length(email_token_hash) <= 64);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_salon_name_length CHECK (char_length(salon_name) <= 80);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_headline_length CHECK (char_length(headline) <= 120);
 ALTER TABLE salon_settings ADD CONSTRAINT salon_settings_description_length CHECK (char_length(description) <= 300);

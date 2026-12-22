@@ -1,6 +1,7 @@
 module Web.Controller.Admin.Professionals where
 
 import Application.Booking.Details
+import Application.EmailConfirmation
 import Web.Controller.Prelude
 import Web.Form.ConflictWarning
 import Web.Form.WeeklyHours
@@ -71,7 +72,7 @@ instance Controller AdminProfessionalsController where
         Left user -> render EditView {professional, user, services, chosenServiceIds = submittedServiceIds}
         Right user -> do
           withTransaction do
-            _ <- user |> updateRecord
+            _ <- user |> discardLinksOfOldEmail originalUser |> updateRecord
             _ <- professional |> set #isActive (hasParam "isActive") |> updateRecord
             replaceOfferedServices professional submittedServiceIds
 

@@ -23,6 +23,12 @@ sendPasswordLink purpose user =
         |> createRecord
     pure ()
 
+sendEmailConfirmation :: (?modelContext :: ModelContext) => User -> IO ()
+sendEmailConfirmation user = do
+  _ <- newRecord @EmailConfirmationJob |> set #userId user.id |> createRecord
+  pure ()
+
 sendLinkToNewEmail :: (?modelContext :: ModelContext) => User -> User -> IO ()
 sendLinkToNewEmail original user =
-  when (user.email /= original.email && not (hasPassword user)) (sendPasswordLink FirstAccess user)
+  when (isJust user.email && user.email /= original.email) do
+    if hasPassword user then sendEmailConfirmation user else sendPasswordLink FirstAccess user

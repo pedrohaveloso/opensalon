@@ -33,6 +33,11 @@ data RegistrationsController
   | CreateRegistrationAction
   deriving (Eq, Show, Data)
 
+data EmailConfirmationsController
+  = ResendEmailConfirmationAction
+  | ConfirmEmailAction {token :: !Text}
+  deriving (Eq, Show, Data)
+
 data PasswordResetsController
   = NewPasswordResetAction
   | CreatePasswordResetAction

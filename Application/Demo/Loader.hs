@@ -4,6 +4,7 @@ import Application.Account
 import Application.Booking.Availability
 import Application.Clock
 import Application.Demo.Data
+import Application.EmailConfirmation
 import Application.Salon (fetchSalonSettings)
 import Generated.Types
 import IHP.ControllerPrelude
@@ -96,7 +97,7 @@ loadPerson password accessRole person = do
       |> set #accessRole accessRole
       |> createRecord
 
-  if isJust person.email then changePassword password user else pure user
+  if isJust person.email then changePassword password user >>= confirmEmail else pure user
 
 loadProfessional :: (?modelContext :: ModelContext) => Text -> [Service] -> DemoProfessional -> IO (Text, Professional)
 loadProfessional password services demoProfessional = do

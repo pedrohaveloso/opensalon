@@ -136,7 +136,7 @@ tests = do
       subjectsSentTo "gilda@exemplo.com" `shouldReturn` []
 
     scenario "tem um executor para cada tipo de e-mail" do
-      length (workers RootApplication) `shouldBe` 2
+      length (workers RootApplication) `shouldBe` 3
 
 bookFor :: (?modelContext :: ModelContext) => Text -> IO Appointment
 bookFor name = do

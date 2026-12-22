@@ -1,6 +1,7 @@
 module Web.Controller.PasswordResets where
 
 import Application.Account
+import Application.EmailConfirmation
 import Web.Controller.Prelude
 import Web.Mail.Delivery
 import Web.View.PasswordResets.Edit
@@ -25,7 +26,7 @@ instance Controller PasswordResetsController where
 
     case isStrongPassword password of
       Success -> do
-        user <- changePassword password user
+        user <- changePassword password user >>= confirmEmail
         startSession user
         setSuccessMessage "Senha criada."
         redirectToPathSeeOther (homePathOf user)

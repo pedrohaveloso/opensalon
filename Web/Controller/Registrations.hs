@@ -2,6 +2,7 @@ module Web.Controller.Registrations where
 
 import Application.Account
 import Web.Controller.Prelude
+import Web.Mail.Delivery
 import Web.View.Registrations.New
 
 instance Controller RegistrationsController where
@@ -22,5 +23,6 @@ instance Controller RegistrationsController where
         Right user -> do
           user <- user |> set #passwordHash Nothing |> createRecord >>= changePassword password
           startSession user
+          sendEmailConfirmation user
           setSuccessMessage "Conta criada."
           redirectToPathSeeOther (homePathOf user)

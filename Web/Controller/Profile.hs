@@ -1,8 +1,10 @@
 module Web.Controller.Profile where
 
 import Application.Account
+import Application.EmailConfirmation
 import qualified Data.Text as Text
 import Web.Controller.Prelude
+import Web.Mail.Delivery
 import Web.View.Profile.Edit
 
 instance Controller ProfileController where
@@ -24,7 +26,8 @@ instance Controller ProfileController where
       >>= ifValid \case
         Left user -> render EditView {user}
         Right user -> do
-          user <- user |> set #passwordHash currentUser.passwordHash |> updateRecord
+          user <- user |> set #passwordHash currentUser.passwordHash |> discardLinksOfOldEmail currentUser |> updateRecord
+          sendLinkToNewEmail currentUser user
           when wantsNewPassword (changePassword password user >>= startSession)
 
           setSuccessMessage "Seus dados foram salvos."

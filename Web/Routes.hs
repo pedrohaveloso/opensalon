@@ -17,6 +17,9 @@ POST /logout/all                                             EndAllSessionsActio
 GET  /register                                               NewRegistrationAction
 POST /register                                               CreateRegistrationAction
 
+POST /confirm-email                                          ResendEmailConfirmationAction
+GET  /confirm-email/{token}                                  ConfirmEmailAction
+
 GET  /reset-password                                         NewPasswordResetAction
 POST /reset-password                                         CreatePasswordResetAction
 GET  /reset-password/reset/{token}                           EditPasswordResetAction

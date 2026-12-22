@@ -1,5 +1,6 @@
 module Web.View.Layout where
 
+import Application.EmailConfirmation (hasConfirmedEmail)
 import Application.Helper.Format
 import Application.Helper.View
 import Application.Theme (themeStyle)
@@ -34,6 +35,7 @@ siteLayout site content =
 
         <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
           {renderFlashMessages}
+          {forEach (currentUserOrNothing @User) unconfirmedEmailNotice}
           {content}
         </main>
 
@@ -48,6 +50,20 @@ siteLayout site content =
     |]
   where
     address = [hsx|<span>{site.settings.address}</span>|]
+
+unconfirmedEmailNotice :: User -> Html
+unconfirmedEmailNotice user =
+  unless
+    (hasConfirmedEmail user)
+    [hsx|
+      <div class="alert alert-warning mb-6">
+        {icon "triangle-alert" "size-5"}
+        <span class="min-w-0 break-words">Confirme seu e-mail pelo link que enviamos para {user.email}.</span>
+        <form method="POST" action={ResendEmailConfirmationAction} class="sm:ml-auto">
+          <button type="submit" class="btn btn-surface btn-sm">Reenviar e-mail</button>
+        </form>
+      </div>
+    |]
 
 accountLinks :: SiteContext -> Html
 accountLinks site = case currentUserOrNothing @User of

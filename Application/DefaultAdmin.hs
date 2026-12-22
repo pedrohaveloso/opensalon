@@ -1,6 +1,7 @@
 module Application.DefaultAdmin where
 
 import Application.Account
+import Application.EmailConfirmation
 import Generated.Types
 import IHP.ControllerPrelude
 
@@ -33,4 +34,4 @@ createDefaultAdmin credentials = do
           |> set #accessRole Admin
           |> createRecord
 
-      AdminCreated <$> changePassword credentials.password admin
+      AdminCreated <$> (changePassword credentials.password admin >>= confirmEmail)
