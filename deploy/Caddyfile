@@ -13,6 +13,4 @@
 	}
 }
 
-{$DOMAIN}:8025 {
-	reverse_proxy mailbox:8025
-}
+import sites/*.caddy

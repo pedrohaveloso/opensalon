@@ -1,0 +1,11 @@
+services:
+  mailbox:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    mem_limit: 256m
+
+  proxy:
+    ports:
+      - "8025:8025"
+    volumes:
+      - ./mailbox.caddy:/etc/caddy/sites/mailbox.caddy:ro

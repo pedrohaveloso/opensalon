@@ -4,17 +4,27 @@ x-app: &app
   image: opensalon:latest
   user: "1000:1000"
   restart: unless-stopped
-  environment: &app-environment
+  environment:
     IHP_ENV: Production
-    IHP_BASEURL: https://${DOMAIN}
+    IHP_BASEURL: https://${DOMAIN:?Defina DOMAIN no .env}
     IHP_REQUEST_LOGGER_IP_ADDR_SOURCE: FromHeader
-    IHP_SESSION_SECRET: ${SESSION_SECRET}
+    IHP_SESSION_SECRET: ${SESSION_SECRET:?Defina SESSION_SECRET no .env}
     PORT: "8000"
-    DATABASE_URL: postgresql://opensalon:${DATABASE_PASSWORD}@database/opensalon
-    SMTP_HOST: mailbox
-    SMTP_PORT: "1025"
-    SMTP_ENCRYPTION: Unencrypted
-    MAIL_FROM_ADDRESS: nao-responda@${DOMAIN}
+    DATABASE_URL: postgresql://opensalon:${DATABASE_PASSWORD:?Defina DATABASE_PASSWORD no .env}@database/opensalon
+    SMTP_HOST: ${SMTP_HOST:?Defina SMTP_HOST no .env}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-STARTTLS}
+    SMTP_USER:
+    SMTP_PASSWORD:
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-nao-responda@${DOMAIN}}
+    S3_BUCKET:
+    S3_REGION:
+    S3_ENDPOINT:
+    AWS_ACCESS_KEY_ID:
+    AWS_SECRET_ACCESS_KEY:
+    MINIO_ACCESS_KEY:
+    MINIO_SECRET_KEY:
+    SALON_TIMEZONE:
   volumes:
     - ./data/uploads:/uploads
   depends_on:
@@ -59,11 +69,6 @@ services:
       interval: 5s
       retries: 20
 
-  mailbox:
-    image: mailhog/mailhog:v1.0.1
-    restart: unless-stopped
-    mem_limit: 256m
-
   proxy:
     image: caddy:2.11.9-alpine
     restart: unless-stopped
@@ -73,11 +78,9 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-      - "8025:8025"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/uploads:/uploads:ro
       - ./data/caddy:/data
     depends_on:
       - web
-      - mailbox
