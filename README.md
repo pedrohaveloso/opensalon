@@ -1,43 +1,82 @@
-# IHP Project
+# OpenSalon
 
-This is an IHP (Integrated Haskell Platform) project with a GitHub Actions workflow for continuous integration. For more information about IHP, see the [IHP Documentation](https://ihp.digitallyinduced.com/Guide/).
+Um sistema de agendamento para salões de beleza, feito em Haskell/IHP, com o banco PostgreSQL.
 
-## GitHub Actions Workflow
+Uma instalação do sistema pode atender um salão, com configurações customizáveis para tema de cores, nome, imagens, serviços etc. O sistema conta com clientes, usuários que agendam serviços; profissionais, que são os trabalhadores do salão e que podem ver suas próprias agendas; e um administrador, que é o dono do salão e pode gerenciar as demais configurações.
 
-This project includes a GitHub Actions workflow that builds the project and runs its test suite via `nix flake check`. The workflow is defined in [`.github/workflows/nix-flake-check.yml`](.github/workflows/nix-flake-check.yml).
+## Imagens do sistema:
 
-### Workflow Triggers
+Área do cliente:
 
-The `Test` workflow runs on:
-- Push to the `master` (or `main`) branch
-- Pull requests targeting the `master` (or `main`) branch
+![Página inicial do site](docs/images/home.jpg)
 
-Both branch names are listed so the workflow works whether the default branch is `master` (as in this repository) or `main` (the default for new repositories created from this boilerplate).
+![Tela de agendamento com serviços](docs/images/booking.jpg)
 
-### What the workflow does
+Admin:
 
-The `test` job runs on `ubuntu-latest` and performs the following steps:
-1. Checks out the code
-2. Frees up disk space for large Nix builds ([nothing-but-nix](https://github.com/wimpysworld/nothing-but-nix))
-3. Installs Nix using the [Determinate Nix installer](https://github.com/DeterminateSystems/nix-installer-action) with lazy trees enabled
-4. Configures the [`digitallyinduced` Cachix cache](https://app.cachix.org/cache/digitallyinduced) for faster builds (pull only — `skipPush: true`)
-5. Enables the [Magic Nix Cache](https://github.com/DeterminateSystems/magic-nix-cache-action)
-6. Runs `nix flake check --impure -L`, which builds the project and runs the test suite
+![Painel inicial](docs/images/dashboard.jpg)
 
-## Running the checks locally
+![Faturamento por dia](docs/images/performance.jpg)
 
-You can run the same checks that CI runs:
+Profissional:
+
+![Agenda da semana](docs/images/schedule.jpg)
+
+## Servidor rodando
+
+O projeto está rodando com ambiente de demonstração no servidor https://74-50-95-117.sslip.io, com o servidor de e-mail em https://74-50-95-117.sslip.io:8025. Você pode acessar por lá com os usuários de demonstração para visualizar o sistema.
+
+## Rodar com Docker
+
+Para rodar usando Docker, rode o comando abaixo dentro da pasta do projeto:
+
+```bash
+docker compose up
+```
+
+O site vai abrir em http://localhost:8000, utilizando dados de demonstração. Os e-mails enviados caem na caixa local em http://localhost:8025. Três contas padrão de demonstração são criadas, com a senha `demonstracao`:
+
+| Perfil        | E-mail                 |
+| ------------- | ---------------------- |
+| Administrador | `leila@opensalon.test` |
+| Profissional  | `caio@opensalon.test`  |
+| Cliente       | `bruna@opensalon.test` |
+
+## Desenvolvimento
+
+Para desenvolver, usei Nix com flakes e direnv. Para usar, libere o direnv na pasta do projeto:
+
+```bash
+direnv allow
+```
+
+Depois, suba o projeto:
+
+```bash
+devenv up
+```
+
+Em outro terminal, crie o banco e as tabelas e carregue os dados de demonstração (se quiser):
+
+```bash
+make db
+run-script Application/Script/LoadDemoData.hs
+```
+
+Caso não queira usar os de demonstração, você precisará criar um administrador, já que o banco virá zerado, para isso, rode o comando:
+
+```bash
+ADMIN_EMAIL=email@email.com ADMIN_PASSWORD='senha' run-script Application/Script/CreateDefaultAdmin.hs
+```
+
+### Arquitetura
+
+- `Application/`: regras de negócio, schema, migrações e comandos.
+- `Web/`: rotas, controllers, telas, formulários, e-mails etc.
+- `Test/`: testes unitários e de integração.
+
+### Testes
 
 ```bash
 nix flake check --impure
 ```
-
-## Deployment
-
-This boilerplate does not include an automated deployment job. To deploy your project, follow the [IHP Deployment Guide](https://ihp.digitallyinduced.com/Guide/deployment.html#deploying-with-deploytonixos) to set up a NixOS server.
-
-## Support
-
-For issues related to IHP or this project's setup, please refer to the [IHP documentation](https://ihp.digitallyinduced.com/Guide/) or seek help on the [IHP Forum](https://ihp.digitallyinduced.com/community/).
-
-For project-specific issues, please open an issue in this repository.
