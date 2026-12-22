@@ -194,7 +194,8 @@ documentLayout site body =
         <meta property="og:description" content={site.settings.description}/>
         {autoRefreshMeta}
 
-        <title>{pageTitleOrDefault site.settings.salonName}</title>
+        <title>{documentTitle}</title>
+        {forEach site.settings.faviconUrl renderFavicon}
 
         <link rel="stylesheet" href={assetPath "/app.css"}/>
         {scripts}
@@ -202,6 +203,9 @@ documentLayout site body =
       <body style={themeStyle site.settings}>{body}</body>
     </html>
   |]
+  where
+    documentTitle = maybe site.settings.salonName (\title -> site.settings.salonName <> " | " <> title) pageTitleOrNothing
+    renderFavicon faviconUrl = [hsx|<link rel="icon" href={faviconUrl}/>|]
 
 scripts :: Html
 scripts =

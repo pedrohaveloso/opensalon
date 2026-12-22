@@ -17,17 +17,26 @@ instance Controller AdminSettingsController where
     originalSettings <- fetchSalonSettings
     slides <- fetchSlides
     logoUpload <- storeUploadedImages "logoUrl" "salon_settings"
+    faviconUpload <- storeUploadedImages "faviconUrl" "salon_settings"
 
     originalSettings
       |> fillSettings
       |> applyLogo logoUpload
+      |> applyFavicon faviconUpload
       |> ifValid \case
-        Left settings -> render SettingsView {settings = settings |> set #logoUrl originalSettings.logoUrl, slides}
+        Left settings ->
+          render
+            SettingsView
+              { settings = settings |> set #logoUrl originalSettings.logoUrl |> set #faviconUrl originalSettings.faviconUrl,
+                slides
+              }
         Right settings -> do
           _ <- settings |> updateRecord
 
           when (settings.logoUrl /= originalSettings.logoUrl) do
             forEach originalSettings.logoUrl deleteStoredImage
+          when (settings.faviconUrl /= originalSettings.faviconUrl) do
+            forEach originalSettings.faviconUrl deleteStoredImage
 
           setSuccessMessage "Informações do site salvas."
           redirectTo AdminEditSettingsAction
@@ -119,4 +128,11 @@ applyLogo upload settings = case upload of
   InvalidImage message -> settings |> attachFailure #logoUrl message
   StoredImages (url : _) -> settings |> set #logoUrl (Just url)
   _ | hasParam "removeLogo" -> settings |> set #logoUrl Nothing
+  _ -> settings
+
+applyFavicon :: (?request :: Request) => ImageUpload -> SalonSetting -> SalonSetting
+applyFavicon upload settings = case upload of
+  InvalidImage message -> settings |> attachFailure #faviconUrl message
+  StoredImages (url : _) -> settings |> set #faviconUrl (Just url)
+  _ | hasParam "removeFavicon" -> settings |> set #faviconUrl Nothing
   _ -> settings

@@ -35,7 +35,8 @@ CREATE TABLE salon_settings (
     accent_color TEXT NOT NULL,
     background_color TEXT NOT NULL,
     change_deadline_in_days INT DEFAULT 2 NOT NULL,
-    is_current BOOLEAN DEFAULT true NOT NULL UNIQUE
+    is_current BOOLEAN DEFAULT true NOT NULL UNIQUE,
+    favicon_url TEXT DEFAULT NULL
 );
 
 CREATE TABLE carousel_slides (

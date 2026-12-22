@@ -473,6 +473,28 @@ tests = do
       settings.changeDeadlineInDays `shouldBe` 3
       home `responseBodyShouldContain` "Seu cabelo em boas maos"
 
+    scenario "mostra o nome do salão no título das páginas" do
+      _ <- fetchSalonSettings >>= updateRecord . set #salonName "Studio Leila"
+
+      home <- callAction HomeAction
+      services <- callAction ServicesAction
+
+      home `responseBodyShouldContain` "<title>Studio Leila</title>"
+      services `responseBodyShouldContain` "<title>Studio Leila | Serviços</title>"
+
+    scenario "usa o favicon configurado até ele ser removido" do
+      admin <- registerAdmin
+      _ <- fetchSalonSettings >>= updateRecord . set #faviconUrl (Just "/salon_settings/favicon")
+
+      before <- callAction HomeAction
+      _ <- withUser admin (callActionWithParams AdminUpdateSettingsAction settingsParams)
+      kept <- callAction HomeAction
+      _ <- withUser admin (callActionWithParams AdminUpdateSettingsAction (("removeFavicon", "on") : settingsParams))
+      after <- callAction HomeAction
+
+      forEach [before, kept] (`responseBodyShouldContain` "<link rel=\"icon\" href=\"/salon_settings/favicon\"")
+      after `responseBodyShouldNotContain` "rel=\"icon\""
+
     scenario "recusa textos maiores que as colunas" do
       admin <- registerAdmin
 

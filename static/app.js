@@ -2,7 +2,24 @@ const bookingFormSelector = "form[data-refresh-path]";
 
 const autoRefreshSelector = 'meta[property="ihp-auto-refresh-id"]';
 
+const faviconSelector = 'link[rel="icon"]';
+
 const replacePage = window.transitionToNewPage;
+
+const updateFavicon = (newPage) => {
+  const current = document.head.querySelector(faviconSelector);
+  const next = newPage.head.querySelector(faviconSelector);
+
+  if (current?.href === next?.href) {
+    return;
+  }
+
+  current?.remove();
+
+  if (next) {
+    document.head.append(document.importNode(next));
+  }
+};
 
 window.transitionToNewPage = (newPage) => {
   if (newPage instanceof Document) {
@@ -13,6 +30,7 @@ window.transitionToNewPage = (newPage) => {
     }
 
     document.title = newPage.title;
+    updateFavicon(newPage);
   }
 
   replacePage(newPage);

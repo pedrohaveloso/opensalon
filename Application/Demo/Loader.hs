@@ -31,6 +31,7 @@ loadDemoData password = do
 loadSettings :: (?modelContext :: ModelContext, ?context :: context, ConfigProvider context) => IO ()
 loadSettings = do
   settings <- fetchSalonSettings
+  faviconUrl <- storeDemoImage "salon_settings" "favicon.png"
 
   settings
     |> set #salonName demoSalonName
@@ -38,10 +39,11 @@ loadSettings = do
     |> set #description demoDescription
     |> set #phone demoPhone
     |> set #address demoAddress
+    |> set #faviconUrl (Just faviconUrl)
     |> updateRecord
 
   forEach demoSlides \slide -> do
-    imageUrl <- storeDemoPhoto "carousel_slides" slide.photo
+    imageUrl <- storeDemoImage "carousel_slides" (slide.photo <> ".jpg")
 
     newRecord @CarouselSlide
       |> set #imageUrl imageUrl
@@ -49,9 +51,9 @@ loadSettings = do
       |> createRecord
     pure ()
 
-storeDemoPhoto :: (?context :: context, ConfigProvider context) => Text -> Text -> IO Text
-storeDemoPhoto directory photo = do
-  storedFile <- storeFileFromPath ("static/demo/" <> photo <> ".jpg") def {directory}
+storeDemoImage :: (?context :: context, ConfigProvider context) => Text -> Text -> IO Text
+storeDemoImage directory fileName = do
+  storedFile <- storeFileFromPath ("static/demo/" <> fileName) def {directory}
   pure storedFile.url
 
 loadBusinessHours :: (?modelContext :: ModelContext) => IO ()
@@ -77,7 +79,7 @@ loadService demoService = do
       |> createRecord
 
   forEach demoService.photo \photo -> do
-    imageUrl <- storeDemoPhoto "service_images" photo
+    imageUrl <- storeDemoImage "service_images" (photo <> ".jpg")
 
     newRecord @ServiceImage
       |> set #serviceId service.id

@@ -72,8 +72,11 @@ renderInformationForm settings =
         {limitedField (textField #address) "Endereço" maximumAddressLength}
         {deadlineField}
 
-        {forEach settings.logoUrl renderCurrentLogo}
-        {logoField}
+        {forEach settings.logoUrl (renderCurrentImage "Logo atual" "removeLogo" "Remover logo")}
+        {imageField (fileField #logoUrl) "Logo"}
+
+        {forEach settings.faviconUrl (renderCurrentImage "Favicon atual" "removeFavicon" "Remover favicon")}
+        {imageField (fileField #faviconUrl) "Favicon (ícone da aba do navegador)"}
 
         <div>{submitButton {label = "Salvar informações"}}</div>
       </div>
@@ -94,22 +97,22 @@ renderInformationForm settings =
           additionalAttributes = [("min", "0"), ("max", tshow maximumDeadlineInDays)]
         }
 
-    logoField :: (?formContext :: FormContext SalonSetting) => FormField
-    logoField =
-      (fileField #logoUrl)
-        { fieldLabel = "Logo",
+    imageField :: FormField -> Text -> FormField
+    imageField field label =
+      field
+        { fieldLabel = label,
           helpText = "JPG, PNG ou WebP de até 5 MB.",
           additionalAttributes = [("accept", acceptedImageTypes)]
         }
 
-renderCurrentLogo :: Text -> Html
-renderCurrentLogo logoUrl =
+renderCurrentImage :: Text -> Text -> Text -> Text -> Html
+renderCurrentImage description removalField removalLabel imageUrl =
   [hsx|
     <div class="flex flex-wrap items-center gap-5">
-      <img src={logoUrl} alt="Logo atual" class="h-16 w-auto"/>
+      <img src={imageUrl} alt={description} class="h-16 w-auto"/>
       <label class="flex min-h-11 items-center gap-3">
-        <input type="checkbox" name="removeLogo" class="checkbox checkbox-primary"/>
-        Remover logo
+        <input type="checkbox" name={removalField} class="checkbox checkbox-primary"/>
+        {removalLabel}
       </label>
     </div>
   |]
