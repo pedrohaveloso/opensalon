@@ -1,0 +1,84 @@
+name: opensalon
+
+x-app: &app
+  image: opensalon:latest
+  user: "1000:1000"
+  restart: unless-stopped
+  environment: &app-environment
+    IHP_ENV: Production
+    IHP_BASEURL: https://${DOMAIN}
+    IHP_REQUEST_LOGGER_IP_ADDR_SOURCE: FromHeader
+    IHP_SESSION_SECRET: ${SESSION_SECRET}
+    IHP_STORAGE_DIR: /uploads/
+    PORT: "8000"
+    DATABASE_URL: postgresql://opensalon:${DATABASE_PASSWORD}@database/opensalon
+    SMTP_HOST: mailbox
+    SMTP_PORT: "1025"
+    SMTP_ENCRYPTION: Unencrypted
+    MAIL_FROM_ADDRESS: nao-responda@${DOMAIN}
+  volumes:
+    - ./data/uploads:/uploads
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  web:
+    <<: *app
+
+  worker:
+    <<: *app
+    command: ["/bin/RunJobs"]
+
+  migrate:
+    <<: *app
+    command: ["/bin/migrate"]
+    restart: "no"
+    volumes: []
+    depends_on:
+      database:
+        condition: service_healthy
+
+  demo:
+    <<: *app
+    command: ["/bin/LoadDemoData"]
+    restart: "no"
+    profiles: [demo]
+
+  database:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: opensalon
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: opensalon
+    volumes:
+      - ./data/database:/var/lib/postgresql/data
+      - ./IHPSchema.sql:/docker-entrypoint-initdb.d/ihp-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "opensalon"]
+      interval: 5s
+      retries: 20
+
+  mailbox:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    mem_limit: 256m
+
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "8025:8025"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/uploads:/uploads:ro
+      - ./data/caddy:/data
+    depends_on:
+      - web
+      - mailbox

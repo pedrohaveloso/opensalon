@@ -46,7 +46,7 @@ instance View ShowView where
       renderImage image =
         [hsx|<img src={image.imageUrl} alt={"Foto do serviço " <> service.name} class="aspect-4/3 w-full rounded-box object-cover"/>|]
 
-      professionals = [hsx|<p class="mt-4"><strong>Quem faz:</strong> {intercalate ", " professionalNames}</p>|]
+      professionals = [hsx|<p class="mt-4"><strong>Profissional:</strong> {intercalate ", " professionalNames}</p>|]
 
       booking = [hsx|<div class="mt-8">{bookingButton}</div>|]
 

@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	@uploads path /carousel_slides/* /service_images/* /salon_settings/*
+	handle @uploads {
+		root * /uploads
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+}
+
+{$DOMAIN}:8025 {
+	reverse_proxy mailbox:8025
+}

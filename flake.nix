@@ -61,6 +61,8 @@
                     # doJailbreakPackages = [ "my-package" ];
                     # dontHaddockPackages = [ "my-package" ];
 
+                    scripts.optimized = true;
+
                     # Production build tuning
                     # optimizationLevel = "2"; # Default: "1", use "2" for more optimized production binaries
                     # rtsFlags = "-A96m -N"; # GHC runtime flags for compiled binaries
@@ -70,6 +72,29 @@
                     #     # Frontend = self.packages.${system}.frontend;
                     # };
                     # static.makeBundling = true; # Set false if not using Makefile for CSS/JS bundling
+                };
+
+                packages.deploy-image = pkgs.dockerTools.streamLayeredImage {
+                    name = "opensalon";
+                    tag = "latest";
+                    contents = [
+                        self'.packages.optimized-prod-server
+                        self'.packages.script-LoadDemoData
+                        self'.packages.script-CreateDefaultAdmin
+                        (pkgs.haskell.lib.justStaticExecutables self'.packages.migrate)
+                        pkgs.cacert
+                    ];
+                    extraCommands = ''
+                        mkdir -p app/Application tmp
+                        chmod 1777 tmp
+                        ln -s ${self'.packages.static} app/static
+                        cp -r ${./Application/Migration} app/Application/Migration
+                    '';
+                    config = {
+                        WorkingDir = "/app";
+                        Env = [ "LANG=C.UTF-8" ];
+                        Cmd = [ "/bin/RunProdServer" ];
+                    };
                 };
 
                 checks.integration-tests = lib.mkForce (self'.packages.integration-tests.overrideAttrs (previous: {
