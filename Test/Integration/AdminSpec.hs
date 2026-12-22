@@ -57,6 +57,54 @@ tests = do
             ]
         forEach responses (`responseStatusShouldBe` status403)
 
+    scenario "não deixa a equipe agendar pelo site" do
+      openSalonEveryDay
+      haircut <- registerService "Corte" 60 5000
+      admin <- registerAdmin
+      ana <- registerProfessional "Ana" [haircut]
+      staff <- fetch ana.userId
+      monday <- mondayInTwoWeeks
+
+      forEach [(admin, "/admin"), (staff, "/schedule")] \(user, home) -> do
+        list <- withUser user (callAction AppointmentsAction)
+        form <- withUser user (callAction NewAppointmentAction)
+        submission <- withUser user (callActionWithParams CreateAppointmentAction (bookingParams [haircut] (atHour monday 9)))
+        forEach [list, form, submission] (`shouldRedirectTo` home)
+
+      query @Appointment |> fetchCount >>= (`shouldBe` 0)
+
+    scenario "esconde a opção de agendar do administrador" do
+      haircut <- registerService "Corte" 60 5000
+      admin <- registerAdmin
+      staff <- registerProfessional "Ana" [haircut] >>= fetch . (.userId)
+      customer <- registerCustomer "Bruna"
+      let visitSiteAs user =
+            sequence
+              [ withUser user (callAction HomeAction),
+                withUser user (callAction ServicesAction),
+                withUser user (callAction (ShowServiceAction haircut.id))
+              ]
+
+      visitSiteAs admin >>= \pages -> forEach pages \page -> do
+        page `responseStatusShouldBe` status200
+        page `responseBodyShouldNotContain` "/appointment/new"
+      visitSiteAs customer >>= \pages -> forEach pages (`responseBodyShouldContain` "/appointment/new")
+      visitSiteAs staff >>= \pages -> forEach pages (`shouldRedirectTo` "/schedule")
+
+    scenario "abre meus dados no painel para a equipe" do
+      admin <- registerAdmin
+      staff <- registerProfessional "Ana" [] >>= fetch . (.userId)
+      customer <- registerCustomer "Bruna"
+      let openProfileAs user = visiting "/profile/edit" (withUser user (callAction EditProfileAction))
+
+      forEach [admin, staff] \user -> do
+        page <- openProfileAs user
+        page `responseBodyShouldContain` "aria-label=\"Painel\""
+        page `responseBodyShouldNotContain` "aria-label=\"Principal\""
+
+      page <- openProfileAs customer
+      page `responseBodyShouldContain` "aria-label=\"Principal\""
+
     scenario "pede login para quem não entrou" do
       response <- callAction AdminDashboardAction
 

@@ -6,6 +6,8 @@ import Web.Controller.Prelude
 import Web.View.Home.Index
 
 instance Controller HomeController where
+  beforeAction = keepStaffInPanel
+
   action HomeAction = liveUpdates do
     settings <- fetchSalonSettings
     slides <- query @CarouselSlide |> orderByAsc #createdAt |> fetch

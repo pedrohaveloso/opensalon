@@ -7,6 +7,8 @@ import Web.View.Services.Index
 import Web.View.Services.Show
 
 instance Controller ServicesController where
+  beforeAction = keepStaffInPanel
+
   action ServicesAction = liveUpdates do
     services <- fetchVisibleServices
     render IndexView {services}

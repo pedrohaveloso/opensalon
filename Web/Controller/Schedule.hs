@@ -49,7 +49,7 @@ requireOwnProfessional =
       | professional.isActive -> pure professional
       | otherwise -> do
           setErrorMessage "Seu acesso à agenda está desativado."
-          earlyReturn (redirectToPath (if currentUser.accessRole == Admin then "/admin" else "/"))
+          earlyReturn (redirectToPath (if currentUser.accessRole == Admin then "/admin" else pathTo EditProfileAction))
     Nothing -> do
       accessDeniedUnless False
       error "Usuário sem agenda de atendimento"

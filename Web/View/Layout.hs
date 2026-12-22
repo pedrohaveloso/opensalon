@@ -1,6 +1,8 @@
 module Web.View.Layout where
 
+import Application.Account (isTeamMember)
 import Application.EmailConfirmation (hasConfirmedEmail)
+import Application.Helper.Controller (homePathOf)
 import Application.Helper.Format
 import Application.Helper.View
 import Application.Theme (themeStyle)
@@ -24,11 +26,11 @@ siteLayout site content =
 
         <header class="border-b border-base-300 bg-base-100">
           <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3" aria-label="Principal">
-            {salonBrand site}
+            {salonBrand site "/"}
 
             <div class="ml-auto flex flex-wrap items-center gap-1">
               <a href={ServicesAction} class="btn btn-ghost">Serviços</a>
-              {accountLinks site}
+              {accountLinks}
             </div>
           </nav>
         </header>
@@ -65,31 +67,22 @@ unconfirmedEmailNotice user =
       </div>
     |]
 
-accountLinks :: SiteContext -> Html
-accountLinks site = case currentUserOrNothing @User of
+accountLinks :: Html
+accountLinks = case currentUserOrNothing @User of
   Nothing ->
     [hsx|
       <a href={NewSessionAction} class="btn btn-ghost">Entrar</a>
       <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
     |]
-  Just user ->
-    [hsx|
-      {when (user.accessRole == Customer) customerLinks}
-      {when (user.accessRole == Admin) adminLink}
-      {when (site.hasSchedule && user.accessRole /= Admin) scheduleLink}
-      <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
-      {logoutButton "btn btn-ghost"}
-    |]
-  where
-    customerLinks =
-      [hsx|
-        <a href={AppointmentsAction} class="btn btn-ghost">Meus agendamentos</a>
-        <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
-      |]
-
-    adminLink = [hsx|<a href={AdminDashboardAction} class="btn btn-ghost">Administração</a>|]
-
-    scheduleLink = [hsx|<a href={ScheduleAction} class="btn btn-ghost">Minha agenda</a>|]
+  Just user
+    | isTeamMember user -> [hsx|<a href={homePathOf user} class="btn btn-primary">Voltar ao painel</a>|]
+    | otherwise ->
+        [hsx|
+          <a href={AppointmentsAction} class="btn btn-ghost">Meus agendamentos</a>
+          <a href={NewAppointmentAction} class="btn btn-primary">Agendar</a>
+          <a href={EditProfileAction} class="btn btn-ghost">Meus dados</a>
+          {logoutButton "btn btn-ghost"}
+        |]
 
 logoutButton :: Text -> Html
 logoutButton buttonClass =
@@ -115,6 +108,7 @@ panelLayout site content =
 
           <main id="panel-content" class="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
             {renderFlashMessages}
+            {forEach (currentUserOrNothing @User) unconfirmedEmailNotice}
             {content}
           </main>
         </div>
@@ -123,7 +117,7 @@ panelLayout site content =
           <label for="panel-menu" class="drawer-overlay" aria-label="Fechar menu"></label>
 
           <nav class="flex min-h-full w-64 flex-col gap-1 border-r border-base-300 bg-base-100 p-4" aria-label="Painel">
-            <div class="mb-4">{salonBrand site}</div>
+            <div class="mb-4">{salonBrand site panelHome}</div>
             {forEach (panelLinks site) renderPanelLink}
 
             <div class="mt-auto border-t border-base-300 pt-3">
@@ -134,6 +128,8 @@ panelLayout site content =
         </div>
       </div>
     |]
+  where
+    panelHome = maybe "/" homePathOf (currentUserOrNothing @User)
 
 type PanelLink = (Text, Text, Text)
 
@@ -170,10 +166,10 @@ renderPanelLink (iconName, label, path) =
     currentMarker :: Text
     currentMarker = if isCurrent then "page" else "false"
 
-salonBrand :: SiteContext -> Html
-salonBrand site =
+salonBrand :: SiteContext -> Text -> Html
+salonBrand site path =
   [hsx|
-    <a href="/" class="flex items-center gap-3 font-display text-xl font-bold text-brand">
+    <a href={path} class="flex items-center gap-3 font-display text-xl font-bold text-brand">
       {forEach site.settings.logoUrl renderLogo}
       {site.settings.salonName}
     </a>

@@ -1,5 +1,6 @@
 module Web.View.Home.Index where
 
+import Application.Account (isTeamSignedIn)
 import Application.Booking.Rules
 import Application.Catalog
 import Web.View.Component.Catalog
@@ -21,7 +22,7 @@ instance View IndexView where
           <h1 class="text-4xl leading-tight sm:text-5xl">{settings.headline}</h1>
           <p class="muted mt-4 max-w-prose text-lg">{settings.description}</p>
 
-          {unless (null bookableServices) (renderQuickBooking bookableServices)}
+          {unless (isTeamSignedIn || null bookableServices) (renderQuickBooking bookableServices)}
         </div>
 
         {unless (null slides) (renderCarousel slides)}

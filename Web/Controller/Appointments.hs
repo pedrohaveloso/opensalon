@@ -17,7 +17,7 @@ import Web.View.Appointments.New
 import Web.View.Appointments.Show
 
 instance Controller AppointmentsController where
-  beforeAction = requireLogin
+  beforeAction = requireCustomer
 
   action AppointmentsAction = liveUpdates do
     today <- currentSalonDay

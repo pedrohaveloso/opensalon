@@ -1,5 +1,6 @@
 module Application.Helper.Controller where
 
+import Application.Account (isTeamSignedIn)
 import Application.Booking.Period
 import Application.Helper.Format (parseDate)
 import qualified Control.Exception as Exception
@@ -34,6 +35,18 @@ requireAdmin :: (?request :: Request, ?respond :: Respond) => IO ()
 requireAdmin = do
   requireLogin
   accessDeniedUnless ((currentUser @User).accessRole == Admin)
+
+requireCustomer :: (?request :: Request, ?respond :: Respond) => IO ()
+requireCustomer = do
+  requireLogin
+  when isTeamSignedIn do
+    setErrorMessage "Só clientes podem agendar pelo site."
+    earlyReturn (redirectToPath (homePathOf currentUser))
+
+keepStaffInPanel :: (?request :: Request, ?respond :: Respond) => IO ()
+keepStaffInPanel =
+  forEach (currentUserOrNothing @User) \user ->
+    when (user.accessRole == Staff) (earlyReturn (redirectToPath (homePathOf user)))
 
 pageAfterLogin :: (?request :: Request) => User -> IO Text
 pageAfterLogin user = do
@@ -109,4 +122,6 @@ deleteStoredImage url = do
     storageBaseUrl = if "http" `Text.isPrefixOf` url then storagePrefix else "/"
 
 isPanelRequest :: (?request :: Request) => Bool
-isPanelRequest = any (`ByteString.isPrefixOf` Wai.rawPathInfo ?request) ["/admin", "/schedule"]
+isPanelRequest = isIn "/admin" || isIn "/schedule" || (isTeamSignedIn && isIn "/profile")
+  where
+    isIn area = area `ByteString.isPrefixOf` Wai.rawPathInfo ?request

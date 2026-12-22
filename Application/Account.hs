@@ -5,6 +5,7 @@ import qualified Data.UUID as UUID
 import qualified Data.UUID.V4 as UUID
 import Generated.Types
 import IHP.ControllerPrelude
+import Web.Types ()
 import "crypton" Crypto.Hash (SHA256 (..), hashWith)
 
 normalizeEmail :: Text -> Text
@@ -55,6 +56,12 @@ changePassword password user = do
     |> set #failedLoginAttempts 0
     |> set #lockedAt Nothing
     |> updateRecord
+
+isTeamMember :: User -> Bool
+isTeamMember user = user.accessRole /= Customer
+
+isTeamSignedIn :: (?request :: Request) => Bool
+isTeamSignedIn = maybe False isTeamMember (currentUserOrNothing @User)
 
 hasPassword :: User -> Bool
 hasPassword user = isJust user.passwordHash

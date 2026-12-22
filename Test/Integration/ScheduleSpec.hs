@@ -72,9 +72,9 @@ tests = do
       response <- withUser user (callActionWithParams ScheduleAction [("week", cs (tshow monday))])
       update <- withUser user (callActionWithParams (UpdateScheduledServiceAction service.id) [("status", "completed")])
 
-      response `shouldRedirectTo` "/"
+      response `shouldRedirectTo` "/profile/edit"
       response `responseBodyShouldNotContain` "Bruna"
-      update `shouldRedirectTo` "/"
+      update `shouldRedirectTo` "/profile/edit"
       (.status) <$> fetch service.id `shouldReturn` AppointmentServiceStatusPending
 
     scenario "leva o administrador desativado como profissional de volta ao painel" do
