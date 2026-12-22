@@ -9,7 +9,7 @@ import Web.View.Admin.WeeklyReport
 instance Controller AdminReportsController where
   beforeAction = requireAdmin
 
-  action AdminWeeklyReportAction = autoRefresh do
+  action AdminWeeklyReportAction = liveUpdates do
     today <- currentSalonDay
     let requestedDay = fromMaybe today (parseDate (paramOrDefault "" "week"))
 

@@ -19,19 +19,19 @@ import Web.View.Admin.Appointments.Show
 instance Controller AdminAppointmentsController where
   beforeAction = requireAdmin
 
-  action AdminAppointmentsAction = autoRefresh do
+  action AdminAppointmentsAction = liveUpdates do
     profiles <- fetchProfessionalProfiles
     conflictingAppointmentIds <- fetchConflictingAppointmentIds
     let filters = submittedFilters
     page <- fetchAppointmentPage filters conflictingAppointmentIds (paramOrDefault 1 "page")
 
     render IndexView {page, conflictingAppointmentIds, profiles, filters}
-  action AdminShowAppointmentAction {appointmentId} = autoRefresh do
+  action AdminShowAppointmentAction {appointmentId} = liveUpdates do
     details <- fetch appointmentId >>= fetchDetailsOf
     conflictingAppointmentIds <- fetchConflictingAppointmentIds
 
     render ShowView {details, hasConflict = appointmentId `elem` conflictingAppointmentIds}
-  action AdminNewAppointmentAction = autoRefresh do
+  action AdminNewAppointmentAction = liveUpdates do
     form <- loadAdminForm Nothing
     render NewView {form, formError = Nothing}
   action AdminCreateAppointmentAction = do
@@ -45,7 +45,7 @@ instance Controller AdminAppointmentsController where
           notifyCustomer AppointmentConfirmed appointment
           setSuccessMessage "Agendamento criado e confirmado."
           redirectTo (AdminShowAppointmentAction appointment.id)
-  action AdminEditAppointmentAction {appointmentId} = autoRefresh do
+  action AdminEditAppointmentAction {appointmentId} = liveUpdates do
     appointment <- fetch appointmentId
     form <- loadAdminForm (Just appointment)
     render EditView {form, formError = Nothing}

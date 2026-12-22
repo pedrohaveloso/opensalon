@@ -10,7 +10,7 @@ import Web.View.Schedule.Index
 instance Controller ScheduleController where
   beforeAction = requireLogin
 
-  action ScheduleAction = autoRefresh do
+  action ScheduleAction = liveUpdates do
     professional <- requireOwnProfessional
     today <- currentSalonDay
     let firstDay = firstDayOfWeek (fromMaybe today (parseDate (paramOrDefault "" "week")))

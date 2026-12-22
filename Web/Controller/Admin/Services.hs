@@ -11,7 +11,7 @@ import Web.View.Admin.Services.New
 instance Controller AdminServicesController where
   beforeAction = requireAdmin
 
-  action AdminServicesAction = autoRefresh do
+  action AdminServicesAction = liveUpdates do
     services <- query @Service |> orderByAsc #name |> fetch >>= withImages
     render IndexView {services}
   action AdminNewServiceAction =

@@ -51,6 +51,7 @@ changePassword password user = do
     |> set #passwordHash (Just passwordHash)
     |> set #passwordTokenHash Nothing
     |> set #passwordTokenExpiresAt Nothing
+    |> incrementField #sessionVersion
     |> set #failedLoginAttempts 0
     |> set #lockedAt Nothing
     |> updateRecord

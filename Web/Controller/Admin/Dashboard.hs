@@ -12,7 +12,7 @@ import Web.View.Admin.Dashboard
 instance Controller AdminDashboardController where
   beforeAction = requireAdmin
 
-  action AdminDashboardAction = autoRefresh do
+  action AdminDashboardAction = liveUpdates do
     today <- currentSalonDay
 
     todayAppointments <-

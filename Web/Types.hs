@@ -25,6 +25,7 @@ data SessionsController
   = NewSessionAction
   | CreateSessionAction
   | DeleteSessionAction
+  | EndAllSessionsAction
   deriving (Eq, Show, Data)
 
 data RegistrationsController

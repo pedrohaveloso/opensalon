@@ -14,7 +14,7 @@ import Web.View.Admin.Customers.Show
 instance Controller AdminCustomersController where
   beforeAction = requireAdmin
 
-  action AdminCustomersAction = autoRefresh do
+  action AdminCustomersAction = liveUpdates do
     let search = Text.strip (paramOrDefault "" "search")
     page <- fetchCustomerPage search (paramOrDefault 1 "page")
 
@@ -31,7 +31,7 @@ instance Controller AdminCustomersController where
           sendPasswordLink FirstAccess customer
           setSuccessMessage "Cliente cadastrado."
           redirectTo (AdminShowCustomerAction customer.id)
-  action AdminShowCustomerAction {userId} = autoRefresh do
+  action AdminShowCustomerAction {userId} = liveUpdates do
     customer <- fetchCustomer userId
 
     appointments <-

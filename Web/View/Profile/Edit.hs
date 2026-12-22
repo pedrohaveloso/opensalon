@@ -8,7 +8,14 @@ newtype EditView = EditView {user :: User}
 instance View EditView where
   beforeRender _ = setTitle "Meus dados"
 
-  html EditView {user} = accountPage "Meus dados" (renderForm user)
+  html EditView {user} =
+    [hsx|
+      {pageHeader "Meus dados" endAllSessionsButton}
+      <div class="panel">{renderForm user}</div>
+    |]
+    where
+      endAllSessionsButton =
+        confirmedAction (pathTo EndAllSessionsAction) "Sair de todos os dispositivos" "Você vai precisar entrar de novo em todos eles." "Sair de todos"
 
 renderForm :: User -> Html
 renderForm user =

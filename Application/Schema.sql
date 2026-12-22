@@ -16,7 +16,8 @@ CREATE TABLE users (
     failed_login_attempts INT DEFAULT 0 NOT NULL,
     password_token_hash TEXT DEFAULT NULL UNIQUE,
     password_token_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL,
+    session_version INT DEFAULT 1 NOT NULL
 );
 
 CREATE TABLE salon_settings (

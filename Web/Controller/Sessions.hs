@@ -27,7 +27,7 @@ instance Controller SessionsController where
       _ | isLocked -> refuse "Muitas tentativas erradas. Tente de novo em 1 hora ou redefina sua senha."
       Just user | verifyPassword user password -> do
         user <- user |> set #failedLoginAttempts 0 |> set #lockedAt Nothing |> updateRecord
-        login user
+        startSession user
         pageAfterLogin user >>= redirectToPathSeeOther
       Just user -> do
         registerFailedAttempt user
@@ -36,6 +36,12 @@ instance Controller SessionsController where
   action DeleteSessionAction = do
     forEach (currentUserOrNothing @User) logout
     redirectToPathSeeOther "/"
+  action EndAllSessionsAction = do
+    requireLogin
+    endAllSessions currentUser
+    logout (currentUser @User)
+    setSuccessMessage "Você saiu de todos os dispositivos."
+    redirectToPathSeeOther (pathTo NewSessionAction)
 
 invalidCredentialsMessage :: Text
 invalidCredentialsMessage = "E-mail ou senha incorretos."

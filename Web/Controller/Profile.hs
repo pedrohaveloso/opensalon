@@ -25,7 +25,7 @@ instance Controller ProfileController where
         Left user -> render EditView {user}
         Right user -> do
           user <- user |> set #passwordHash currentUser.passwordHash |> updateRecord
-          when wantsNewPassword (changePassword password user >>= login)
+          when wantsNewPassword (changePassword password user >>= startSession)
 
           setSuccessMessage "Seus dados foram salvos."
           redirectTo EditProfileAction

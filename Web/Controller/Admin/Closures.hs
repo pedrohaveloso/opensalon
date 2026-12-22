@@ -11,7 +11,7 @@ import Web.View.Admin.Closures.New
 instance Controller AdminClosuresController where
   beforeAction = requireAdmin
 
-  action AdminClosuresAction = autoRefresh do
+  action AdminClosuresAction = liveUpdates do
     now <- currentSalonTime
     closures <- query @Closure |> filterWhereGreaterThan (#endsAt, now) |> orderByAsc #startsAt |> fetch
     profiles <- fetchProfessionalProfiles

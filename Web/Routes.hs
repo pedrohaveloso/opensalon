@@ -12,6 +12,7 @@ GET  /service/{serviceId}                                    ShowServiceAction
 GET  /login                                                  NewSessionAction
 POST /login                                                  CreateSessionAction
 POST /logout                                                 DeleteSessionAction
+POST /logout/all                                             EndAllSessionsAction
 
 GET  /register                                               NewRegistrationAction
 POST /register                                               CreateRegistrationAction

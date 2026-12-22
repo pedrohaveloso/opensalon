@@ -1,10 +1,9 @@
 module Config where
 
-import Generated.Types
+import Application.Session (sessionMiddleware)
 import IHP.EnvVar
 import IHP.FileStorage.Config
 import IHP.FrameworkConfig
-import IHP.LoginSupport.Middleware (authMiddleware)
 import IHP.Mail.Types
 import IHP.Prelude
 import Network.Socket (PortNumber)
@@ -16,7 +15,7 @@ newtype MailSenderAddress = MailSenderAddress Text
 config :: ConfigBuilder
 config = do
   option customTailwind
-  option (AuthMiddleware (authMiddleware @User))
+  option (AuthMiddleware sessionMiddleware)
 
   configureMail
   configureStorage

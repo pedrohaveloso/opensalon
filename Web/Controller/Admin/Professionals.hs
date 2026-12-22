@@ -13,7 +13,7 @@ import Web.View.Admin.Professionals.Schedule
 instance Controller AdminProfessionalsController where
   beforeAction = requireAdmin
 
-  action AdminProfessionalsAction = autoRefresh do
+  action AdminProfessionalsAction = liveUpdates do
     profiles <- fetchProfessionalProfiles
     professionalServices <- query @ProfessionalService |> fetch
     services <- query @Service |> orderByAsc #name |> fetch

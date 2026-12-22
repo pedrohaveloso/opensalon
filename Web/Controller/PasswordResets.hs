@@ -26,7 +26,7 @@ instance Controller PasswordResetsController where
     case isStrongPassword password of
       Success -> do
         user <- changePassword password user
-        login user
+        startSession user
         setSuccessMessage "Senha criada."
         redirectToPathSeeOther (homePathOf user)
       Failure message -> render EditView {token, passwordError = Just message}

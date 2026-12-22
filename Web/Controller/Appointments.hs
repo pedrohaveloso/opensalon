@@ -18,7 +18,7 @@ import Web.View.Appointments.Show
 instance Controller AppointmentsController where
   beforeAction = requireLogin
 
-  action AppointmentsAction = autoRefresh do
+  action AppointmentsAction = liveUpdates do
     today <- currentSalonDay
     let period = submittedPeriod
 
@@ -31,14 +31,14 @@ instance Controller AppointmentsController where
         >>= fetchDetails
 
     render IndexView {appointments, period, today}
-  action ShowAppointmentAction {appointmentId} = autoRefresh do
+  action ShowAppointmentAction {appointmentId} = liveUpdates do
     appointment <- fetchOwnAppointment appointmentId
     details <- fetchDetailsOf appointment
     settings <- fetchSalonSettings
     today <- currentSalonDay
 
     render ShowView {details, settings, today}
-  action NewAppointmentAction = autoRefresh do
+  action NewAppointmentAction = liveUpdates do
     form <- loadCustomerForm Nothing
     render NewView {form, formError = Nothing}
   action CreateAppointmentAction = do
@@ -52,7 +52,7 @@ instance Controller AppointmentsController where
           notifyCustomer RequestReceived appointment
           setSuccessMessage "Pedido enviado."
           redirectTo (ShowAppointmentAction appointment.id)
-  action EditAppointmentAction {appointmentId} = autoRefresh do
+  action EditAppointmentAction {appointmentId} = liveUpdates do
     appointment <- fetchOwnAppointment appointmentId
     requireCustomerChange appointment
 

@@ -21,6 +21,6 @@ instance Controller RegistrationsController where
         Left user -> render NewView {user}
         Right user -> do
           user <- user |> set #passwordHash Nothing |> createRecord >>= changePassword password
-          login user
+          startSession user
           setSuccessMessage "Conta criada."
           redirectToPathSeeOther (homePathOf user)

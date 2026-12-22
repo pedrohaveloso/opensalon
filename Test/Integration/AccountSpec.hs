@@ -1,6 +1,8 @@
 module Test.Integration.AccountSpec where
 
 import Application.Account
+import Application.Session
+import Network.Wai (Response)
 import Test.Integration.Support
 
 registration :: [(ByteString, ByteString)]
@@ -13,6 +15,12 @@ registration =
 
 replacing :: ByteString -> ByteString -> [(ByteString, ByteString)] -> [(ByteString, ByteString)]
 replacing name value = map (\(field, current) -> if field == name then (field, value) else (field, current))
+
+enter :: (ContextParameters WebApplication) => ByteString -> IO Response
+enter password = callActionWithParams CreateSessionAction [("email", "bruna@exemplo.com"), ("password", password)]
+
+isSignedIn :: (ContextParameters WebApplication) => Response -> IO Bool
+isSignedIn device = (== "/appointment") . locationOf <$> withCookiesFrom device (callAction NewSessionAction)
 
 tests :: SpecWith Scenario
 tests = do
@@ -141,6 +149,65 @@ tests = do
       unknown <- callActionWithParams CreatePasswordResetAction [("email", "ninguem@exemplo.com")]
 
       locationOf known `shouldBe` locationOf unknown
+
+  describe "sessões" do
+    scenario "mantém vários dispositivos ao mesmo tempo" do
+      _ <- registerCustomer "Bruna"
+      computer <- enter "senha-segura"
+      phone <- enter "senha-segura"
+
+      _ <- withCookiesFrom computer (callAction DeleteSessionAction)
+
+      isSignedIn phone `shouldReturn` True
+
+    scenario "encerra os outros dispositivos quando a senha muda" do
+      _ <- registerCustomer "Bruna"
+      computer <- enter "senha-segura"
+      phone <- enter "senha-segura"
+
+      changed <- withCookiesFrom computer (callActionWithParams UpdateProfileAction (replacing "password" "outra-senha" registration))
+
+      isSignedIn changed `shouldReturn` True
+      isSignedIn computer `shouldReturn` False
+      isSignedIn phone `shouldReturn` False
+
+    scenario "mantém os outros dispositivos quando só os dados mudam" do
+      _ <- registerCustomer "Bruna"
+      computer <- enter "senha-segura"
+      phone <- enter "senha-segura"
+
+      _ <- withCookiesFrom computer (callActionWithParams UpdateProfileAction (replacing "password" "" registration))
+
+      isSignedIn phone `shouldReturn` True
+
+    scenario "encerra os dispositivos quando a senha é trocada pelo link" do
+      user <- registerCustomer "Bruna"
+      phone <- enter "senha-segura"
+      token <- issuePasswordToken ForgottenPassword user
+
+      changed <- callActionWithParams (UpdatePasswordResetAction token) [("password", "outra-senha")]
+
+      isSignedIn changed `shouldReturn` True
+      isSignedIn phone `shouldReturn` False
+
+    scenario "sai de todos os dispositivos (inclusive do atual)" do
+      _ <- registerCustomer "Bruna"
+      computer <- enter "senha-segura"
+      phone <- enter "senha-segura"
+
+      response <- withCookiesFrom computer (callAction EndAllSessionsAction)
+
+      response `shouldRedirectTo` "/login"
+      forEach [response, computer, phone] \device -> isSignedIn device `shouldReturn` False
+      enter "senha-segura" >>= isSignedIn >>= (`shouldBe` True)
+
+    scenario "interrompe a atualização ao vivo de uma sessão encerrada" do
+      user <- registerCustomer "Bruna"
+      requireOpenSession user
+
+      endAllSessions user
+
+      requireOpenSession user `shouldThrow` (\SessionEnded -> True)
 
   describe "meus dados" do
     scenario "mostra o telefone formatado no campo" do

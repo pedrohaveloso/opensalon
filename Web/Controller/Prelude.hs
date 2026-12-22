@@ -7,6 +7,7 @@ module Web.Controller.Prelude
     module Application.Helper.Validation,
     module IHP.ControllerPrelude,
     module Generated.Types,
+    module Application.Session,
   )
 where
 
@@ -14,6 +15,7 @@ import Application.Helper.Controller
 import Application.Helper.Format
 import Application.Helper.Limits
 import Application.Helper.Validation
+import Application.Session
 import Generated.Types
 import IHP.ControllerPrelude
 import Web.Routes
