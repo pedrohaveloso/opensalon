@@ -111,7 +111,7 @@ submittedPeriod =
 deleteStoredImage :: (?request :: Request) => Text -> IO ()
 deleteStoredImage url = do
   let ?context = ?request
-  let path = url |> Text.replace storageBaseUrl "" |> Text.dropWhile (== '/')
+  let path = fromMaybe url (Text.stripPrefix storageBaseUrl url)
 
   removal <- Exception.try (removeFileFromStorage StoredFile {path, url})
 

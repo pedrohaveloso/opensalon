@@ -9,6 +9,9 @@ import Application.Pagination
 import Application.Salon (fetchSalonSettings)
 import Application.Theme (defaultPreset, isPresetInUse)
 import qualified Data.Text as Text
+import qualified Data.Text.IO as Text
+import System.Directory (createDirectoryIfMissing, doesFileExist)
+import System.Environment (getEnv)
 import Test.Integration.Support
 
 serviceParams :: [(ByteString, ByteString)]
@@ -333,6 +336,19 @@ tests = do
         response `responseBodyShouldContain` message
 
       query @Service |> fetchCount >>= (`shouldBe` 0)
+
+    scenario "apaga o arquivo da foto removida" do
+      admin <- registerAdmin
+      haircut <- registerService "Corte" 60 5000
+      storageDirectory <- getEnv "IHP_STORAGE_DIR"
+      let photo = storageDirectory <> "service_images/foto"
+      createDirectoryIfMissing True (storageDirectory <> "service_images")
+      Text.writeFile photo "foto"
+      image <- newRecord @ServiceImage |> set #serviceId haircut.id |> set #imageUrl "/service_images/foto" |> createRecord
+
+      _ <- withUser admin (callAction (AdminDeleteServiceImageAction image.id))
+
+      doesFileExist photo `shouldReturn` False
 
   describe "clientes" do
     scenario "cadastra sem e-mail quem só liga para o salão" do
